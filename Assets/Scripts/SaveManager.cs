@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
+
 using System.IO;
 
 public class SaveManager : MonoBehaviour
@@ -13,16 +15,19 @@ public class SaveManager : MonoBehaviour
     
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.F5))
+        if (Keyboard.current == null) return;
+
+        if (Keyboard.current.f5Key.wasPressedThisFrame)
         {
             SaveGame();
         }
         
-        if (Input.GetKeyDown(KeyCode.F9))
+        if (Keyboard.current.f9Key.wasPressedThisFrame)
         {
             LoadGame();
         }
     }
+
     
     public void SaveGame()
     {

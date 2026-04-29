@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
+
 
 public class GeneticsLabTrigger : MonoBehaviour
 {
@@ -23,11 +25,12 @@ public class GeneticsLabTrigger : MonoBehaviour
     
     void Update()
     {
-        if (playerNearby && Input.GetKeyDown(KeyCode.G))
+        if (playerNearby && Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame)
         {
             UpgradePlant();
         }
     }
+
     
     void UpgradePlant()
     {
