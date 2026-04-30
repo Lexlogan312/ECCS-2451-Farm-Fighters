@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CropData
   cropName: Apple Tree
   cropPrefab: {fileID: 5165711096306083629, guid: d05d24e2ac923964091493f7ccb4e58b, type: 3}
-  maxGrowthStages: 7
+  maxGrowthStages: 8
   timeBetweenStages: 10
   maxHealth: 100
   damage: 18
   attackRange: 4
   attackSpeed: 1
+  goldValue: 50

@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-
 using System.IO;
 
 public class SaveManager : MonoBehaviour
@@ -28,22 +27,23 @@ public class SaveManager : MonoBehaviour
         }
     }
 
-    
     public void SaveGame()
     {
         SaveData data = new SaveData();
         
-        TimeManager tm = FindObjectOfType<TimeManager>();
+        TimeManager tm = Object.FindFirstObjectByType<TimeManager>();
         if (tm != null)
         {
             data.currentDay = tm.currentDay;
             data.currentTime = tm.currentTime;
         }
         
-        DNAManager dna = FindObjectOfType<DNAManager>();
-        if (dna != null)
+        PlayerStatsManager stats = PlayerStatsManager.Instance;
+        if (stats != null)
         {
-            data.totalDNA = dna.totalDNA;
+            data.totalDNA = stats.totalDNA;
+            data.gold = stats.gold;
+            data.currentEnergy = stats.currentEnergy;
         }
         
         string json = JsonUtility.ToJson(data, true);
@@ -63,17 +63,19 @@ public class SaveManager : MonoBehaviour
         string json = File.ReadAllText(savePath);
         SaveData data = JsonUtility.FromJson<SaveData>(json);
         
-        TimeManager tm = FindObjectOfType<TimeManager>();
+        TimeManager tm = Object.FindFirstObjectByType<TimeManager>();
         if (tm != null)
         {
             tm.currentDay = data.currentDay;
             tm.currentTime = data.currentTime;
         }
         
-        DNAManager dna = FindObjectOfType<DNAManager>();
-        if (dna != null)
+        PlayerStatsManager stats = PlayerStatsManager.Instance;
+        if (stats != null)
         {
-            dna.totalDNA = data.totalDNA;
+            stats.totalDNA = data.totalDNA;
+            stats.gold = data.gold;
+            stats.currentEnergy = data.currentEnergy;
         }
         
         Debug.Log("📂 Game Loaded!");
@@ -86,4 +88,6 @@ public class SaveData
     public int currentDay = 1;
     public float currentTime = 360f;
     public int totalDNA = 0;
+    public int gold = 0;
+    public float currentEnergy = 100f;
 }

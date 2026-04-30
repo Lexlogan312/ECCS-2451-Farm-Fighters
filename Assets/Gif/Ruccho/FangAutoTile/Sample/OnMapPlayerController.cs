@@ -1,6 +1,8 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
+
 namespace Ruccho
 {
     [RequireComponent(typeof(Rigidbody2D))]
@@ -16,28 +18,24 @@ namespace Ruccho
         void Start()
         {
             rigidBody2DRef = GetComponent<Rigidbody2D>();
-            rigidBody2DRef.isKinematic = true;
+            rigidBody2DRef.bodyType = RigidbodyType2D.Kinematic;
 
             transform.position = new Vector2(Mathf.FloorToInt(transform.position.x) + 0.5f, Mathf.FloorToInt(transform.position.y) + 0.5f);
             currentPos = transform.position;
             UpdateTarget();
         }
 
-
         private void Update()
         {
             if (Vector2.Distance(targetPos, transform.position) < speedPerFrame * Time.deltaTime)
             {
-
                 transform.position = targetPos;
                 UpdateTarget();
             }
             else
             {
-
                 velocity = (targetPos - currentPos).normalized * speedPerFrame;
                 transform.position += (Vector3)velocity * Time.deltaTime;
-                //Debug.Log(rigidBody2DRef.velocity);
             }
         }
 
@@ -45,10 +43,14 @@ namespace Ruccho
         {
             int x = 0;
             int y = 0;
-            x += Input.GetKey(KeyCode.RightArrow) ? 1 : 0;
-            x += Input.GetKey(KeyCode.LeftArrow) ? -1 : 0;
-            y += Input.GetKey(KeyCode.UpArrow) ? 1 : 0;
-            y += Input.GetKey(KeyCode.DownArrow) ? -1 : 0;
+            
+            if (Keyboard.current != null)
+            {
+                if (Keyboard.current.rightArrowKey.isPressed || Keyboard.current.dKey.isPressed) x += 1;
+                if (Keyboard.current.leftArrowKey.isPressed || Keyboard.current.aKey.isPressed) x -= 1;
+                if (Keyboard.current.upArrowKey.isPressed || Keyboard.current.wKey.isPressed) y += 1;
+                if (Keyboard.current.downArrowKey.isPressed || Keyboard.current.sKey.isPressed) y -= 1;
+            }
 
             currentPos = new Vector2(Mathf.FloorToInt(transform.position.x) + 0.5f, Mathf.FloorToInt(transform.position.y) + 0.5f);
             targetPos = currentPos + new Vector2(x, y);
