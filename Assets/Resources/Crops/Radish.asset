@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CropData
   cropName: Radish
   cropPrefab: {fileID: 5165711096306083629, guid: 599d6fec37aa3ae459e6d6eb9284086b, type: 3}
-  maxGrowthStages: 4
+  maxGrowthStages: 5
   timeBetweenStages: 10
   maxHealth: 100
   damage: 14
   attackRange: 4
   attackSpeed: 1
+  goldValue: 50

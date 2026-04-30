@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CropData
   cropName: Wheat
   cropPrefab: {fileID: 5165711096306083629, guid: 91c8bb59d0e44c54c840342280bb2a97, type: 3}
-  maxGrowthStages: 5
+  maxGrowthStages: 6
   timeBetweenStages: 10
   maxHealth: 100
   damage: 12
   attackRange: 4
   attackSpeed: 1
+  goldValue: 50

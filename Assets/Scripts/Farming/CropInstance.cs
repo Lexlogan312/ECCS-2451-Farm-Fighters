@@ -5,6 +5,8 @@ public class CropInstance : MonoBehaviour
     public CropData data;
     public int currentStage = 0;
     public bool isWatered = false;
+    public bool isModded = false;
+
     
     private float growthTimer = 0f;
     private SpriteSelectFrame spriteSelector;
@@ -141,5 +143,9 @@ public class CropInstance : MonoBehaviour
         combat.attackSpeed = data.attackSpeed;
         
         combat.isFullyGrown = (currentStage >= data.maxGrowthStages - 1);
+
+        // If stats are significantly higher than base, consider it modded
+        // Or we let DNAManager set this flag
     }
+
 }

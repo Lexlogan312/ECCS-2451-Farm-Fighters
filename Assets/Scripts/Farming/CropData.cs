@@ -13,4 +13,6 @@ public class CropData : ScriptableObject
     public float damage = 15f;
     public float attackRange = 4f;
     public float attackSpeed = 1f;
+    public int goldValue = 50;
+
 }

@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CropData
   cropName: Red Crop
   cropPrefab: {fileID: 5165711096306083629, guid: 868f096e9dd7ab244941113f294986cc, type: 3}
-  maxGrowthStages: 5
+  maxGrowthStages: 6
   timeBetweenStages: 10
   maxHealth: 100
   damage: 16
   attackRange: 4
   attackSpeed: 1
+  goldValue: 50

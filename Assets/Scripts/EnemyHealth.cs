@@ -126,7 +126,7 @@ public class EnemyHealth : MonoBehaviour
         Debug.Log(gameObject.name + " died!");
         
         // Drop DNA
-        DNAManager dna = FindObjectOfType<DNAManager>();
+        DNAManager dna = Object.FindFirstObjectByType<DNAManager>();
         if (dna != null)
         {
             dna.CollectDNA(Random.Range(1, 4));

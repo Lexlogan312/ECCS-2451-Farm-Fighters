@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-
 public class GeneticsLabTrigger : MonoBehaviour
 {
     private bool playerNearby = false;
@@ -31,13 +30,12 @@ public class GeneticsLabTrigger : MonoBehaviour
         }
     }
 
-    
     void UpgradePlant()
     {
-        DNAManager dna = FindObjectOfType<DNAManager>();
+        DNAManager dna = Object.FindFirstObjectByType<DNAManager>();
         if (dna == null || !dna.CanUpgrade())
         {
-            Debug.Log("Need " + dna.dnaPerUpgrade + " DNA to upgrade!");
+            Debug.Log("Need " + (dna != null ? dna.dnaPerUpgrade.ToString() : "??") + " DNA to upgrade!");
             return;
         }
         

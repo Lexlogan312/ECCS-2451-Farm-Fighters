@@ -2,33 +2,39 @@ using UnityEngine;
 
 public class DNAManager : MonoBehaviour
 {
-    public int totalDNA = 0;
     public int dnaPerUpgrade = 10;
     
     public void CollectDNA(int amount)
     {
-        totalDNA += amount;
-        Debug.Log("🧬 DNA +"+amount+"! Total: " + totalDNA);
+        if (PlayerStatsManager.Instance != null)
+        {
+            PlayerStatsManager.Instance.AddDNA(amount);
+        }
     }
     
     public bool CanUpgrade()
     {
-        return totalDNA >= dnaPerUpgrade;
+        if (PlayerStatsManager.Instance == null) return false;
+        return PlayerStatsManager.Instance.totalDNA >= dnaPerUpgrade;
     }
     
     public void UpgradePlant(PlantCombat plant)
     {
         if (!CanUpgrade()) return;
         
-        totalDNA -= dnaPerUpgrade;
+        PlayerStatsManager.Instance.totalDNA -= dnaPerUpgrade;
         
         plant.maxHealth *= 1.25f;
         plant.currentHealth = plant.maxHealth;
         plant.damage *= 1.25f;
         plant.attackRange *= 1.1f;
         
-        plant.ShowUpgradeEffect(); // Add this line
+        // Set modded flag for harvest rewards
+        CropInstance instance = plant.GetComponent<CropInstance>();
+        if (instance != null) instance.isModded = true;
         
-        Debug.Log("✨ Plant UPGRADED! DNA remaining: " + totalDNA);
+        plant.ShowUpgradeEffect();
+        
+        Debug.Log("✨ Plant UPGRADED! DNA remaining: " + PlayerStatsManager.Instance.totalDNA);
     }
 }
