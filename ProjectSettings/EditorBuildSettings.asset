@@ -14,5 +14,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/RecoverScene.unity
     guid: 5f6ec17b6d4fb914aaadbe739d476320
+  - enabled: 1
+    path: Assets/Scenes/Marketplace.unity
+    guid: 652002d9495f64c45b791eb1757c5b20
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
