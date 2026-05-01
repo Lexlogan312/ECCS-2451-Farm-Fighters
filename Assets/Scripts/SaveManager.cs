@@ -41,7 +41,9 @@ public class SaveManager : MonoBehaviour
         PlayerStatsManager stats = PlayerStatsManager.Instance;
         if (stats != null)
         {
-            data.totalDNA = stats.totalDNA;
+            data.redDNA = stats.redDNA;
+            data.blueDNA = stats.blueDNA;
+            data.greenDNA = stats.greenDNA;
             data.gold = stats.gold;
             data.currentEnergy = stats.currentEnergy;
         }
@@ -73,7 +75,9 @@ public class SaveManager : MonoBehaviour
         PlayerStatsManager stats = PlayerStatsManager.Instance;
         if (stats != null)
         {
-            stats.totalDNA = data.totalDNA;
+            stats.redDNA = data.redDNA;
+            stats.blueDNA = data.blueDNA;
+            stats.greenDNA = data.greenDNA;
             stats.gold = data.gold;
             stats.currentEnergy = data.currentEnergy;
         }
@@ -87,7 +91,9 @@ public class SaveData
 {
     public int currentDay = 1;
     public float currentTime = 360f;
-    public int totalDNA = 0;
+    public int redDNA = 0;
+    public int blueDNA = 0;
+    public int greenDNA = 0;
     public int gold = 0;
     public float currentEnergy = 100f;
 }

@@ -2,9 +2,12 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 using System.Collections.Generic;
+using System.Linq;
 
 public class GameUI : MonoBehaviour
 {
+    public static GameUI Instance;
+
     [Header("Status Texts")]
     public TextMeshProUGUI timeText;
     public TextMeshProUGUI dnaText;
@@ -18,26 +21,48 @@ public class GameUI : MonoBehaviour
     public Color activeColor = Color.yellow;
     public Color inactiveColor = Color.white;
 
+    [Header("Temporary Splicing UI")]
+    public GameObject splicingPanel;
+    public TextMeshProUGUI splicingInfo;
+
     private TimeManager timeManager;
     private FarmingManager farmingManager;
     
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
+    }
+
     void Start()
     {
-        timeManager = Object.FindFirstObjectByType<TimeManager>();
-        farmingManager = Object.FindFirstObjectByType<FarmingManager>();
-        
-        // Auto-link if needed (useful if I create them via script later)
-        if (!timeText) timeText = transform.Find("TimeText")?.GetComponent<TextMeshProUGUI>();
-        if (!dnaText) dnaText = transform.Find("DNAText")?.GetComponent<TextMeshProUGUI>();
-        if (!goldText) goldText = transform.Find("GoldText")?.GetComponent<TextMeshProUGUI>();
-        if (!energyText) energyText = transform.Find("EnergyText")?.GetComponent<TextMeshProUGUI>();
-        if (!infoText) infoText = transform.Find("InfoText")?.GetComponent<TextMeshProUGUI>();
+        FindManagers();
     }
     
     void Update()
     {
+        if (timeManager == null || farmingManager == null)
+        {
+            FindManagers();
+        }
+
         UpdateStatus();
         UpdateHotbar();
+        HandleTemporarySplicingInput();
+    }
+
+    void FindManagers()
+    {
+        timeManager = Object.FindFirstObjectByType<TimeManager>();
+        farmingManager = Object.FindFirstObjectByType<FarmingManager>();
     }
 
     void UpdateStatus()
@@ -50,7 +75,9 @@ public class GameUI : MonoBehaviour
         PlayerStatsManager stats = PlayerStatsManager.Instance;
         if (stats != null)
         {
-            if (dnaText != null) dnaText.text = "DNA: " + stats.totalDNA;
+            if (dnaText != null) 
+                dnaText.text = $"DNA: <color=red>R:{stats.redDNA}</color> <color=blue>B:{stats.blueDNA}</color> <color=green>G:{stats.greenDNA}</color>";
+            
             if (goldText != null) goldText.text = "Gold: " + stats.gold;
             if (energyText != null) energyText.text = "Energy: " + Mathf.FloorToInt(stats.currentEnergy) + "/" + Mathf.FloorToInt(stats.maxEnergy);
         }
@@ -59,12 +86,20 @@ public class GameUI : MonoBehaviour
         {
             if (timeManager.isNight)
             {
-                infoText.text = "🌙 DEFEND YOUR FARM!";
+                EnemySpawner spawner = Object.FindFirstObjectByType<EnemySpawner>();
+                if (spawner != null)
+                {
+                    infoText.text = $"DEFEND YOUR FARM!\nWave {spawner.CurrentWave}/{spawner.TotalWaves}";
+                }
+                else
+                {
+                    infoText.text = "DEFEND YOUR FARM!";
+                }
                 infoText.color = Color.red;
             }
             else
             {
-                infoText.text = "☀️ Plant & Prepare";
+                infoText.text = "Plant & Prepare";
                 infoText.color = Color.green;
             }
         }
@@ -72,31 +107,119 @@ public class GameUI : MonoBehaviour
 
     void UpdateHotbar()
     {
-        if (farmingManager == null || slotTexts.Count < 6) return;
+        if (farmingManager == null || slotTexts.Count < 5) return;
 
-        // Tool highlights
-        for (int i = 0; i < 6; i++)
+        // Slot indices: 0: Shovel, 1: Hoe, 2: Bucket, 3: Seeds, 4: Sickle
+        FarmingManager.ToolType[] tools = { 
+            FarmingManager.ToolType.Shovel, 
+            FarmingManager.ToolType.Hoe, 
+            FarmingManager.ToolType.Bucket, 
+            FarmingManager.ToolType.Seeds, 
+            FarmingManager.ToolType.Sickle 
+        };
+
+        for (int i = 0; i < 5; i++)
         {
-            bool isActive = false;
-            
-            // Map index to tool
-            if (i == 0) isActive = farmingManager.activeTool == FarmingManager.ToolType.Shovel;
-            if (i == 1) isActive = farmingManager.activeTool == FarmingManager.ToolType.Hoe;
-            if (i == 2) isActive = farmingManager.activeTool == FarmingManager.ToolType.Bucket;
-            if (i == 3) isActive = farmingManager.activeTool == FarmingManager.ToolType.Seeds;
-            if (i == 5) isActive = farmingManager.activeTool == FarmingManager.ToolType.Sickle;
+            if (i >= slotTexts.Count || slotTexts[i] == null) continue;
 
+            bool isActive = farmingManager.activeTool == tools[i];
             slotTexts[i].color = isActive ? activeColor : inactiveColor;
-            slotTexts[i].fontSize = isActive ? 24 : 18;
+            slotTexts[i].fontStyle = isActive ? FontStyles.Bold : FontStyles.Normal;
         }
 
-        // Specific text for seeds slot
-        if (farmingManager.selectedCrop != null)
+        // Slot 3 (4: Seeds)
+        if (farmingManager.selectedSeed != null)
         {
-            slotTexts[3].text = "4: " + farmingManager.selectedCrop.cropName;
+            if (slotTexts.Count > 3 && slotTexts[3] != null)
+                slotTexts[3].text = "4: " + farmingManager.selectedSeed.GetDisplayName();
+        }
+        else
+        {
+            if (slotTexts.Count > 3 && slotTexts[3] != null)
+                slotTexts[3].text = "4: No Seeds";
         }
         
-        // Bucket uses in hotbar
-        slotTexts[2].text = "3: Bucket (" + farmingManager.bucketUses + ")";
+        // Slot 2 (3: Bucket)
+        if (slotTexts.Count > 2 && slotTexts[2] != null)
+        {
+            int bucketUses = PlayerStatsManager.Instance != null ? PlayerStatsManager.Instance.bucketUses : 0;
+            slotTexts[2].text = "3: Bucket (" + bucketUses + ")";
+        }
+            
+        // Slot 4 (5: Sickle)
+        if (slotTexts.Count > 4 && slotTexts[4] != null)
+            slotTexts[4].text = "5: Sickle";
+    }
+
+    void HandleTemporarySplicingInput()
+    {
+        if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.tabKey.wasPressedThisFrame)
+        {
+            ToggleSplicingPanel();
+        }
+
+        if (splicingPanel != null && splicingPanel.activeSelf)
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb == null) return;
+
+            if (kb.rKey.wasPressedThisFrame) Splice("red");
+            if (kb.bKey.wasPressedThisFrame) Splice("blue");
+            if (kb.gKey.wasPressedThisFrame) Splice("green");
+        }
+    }
+
+    void ToggleSplicingPanel()
+    {
+        if (splicingPanel == null) CreateSplicingPanel();
+        splicingPanel.SetActive(!splicingPanel.activeSelf);
+        UpdateSplicingInfo();
+    }
+
+    void CreateSplicingPanel()
+    {
+        splicingPanel = new GameObject("SplicingPanel");
+        splicingPanel.transform.SetParent(transform, false);
+        RectTransform rt = splicingPanel.AddComponent<RectTransform>();
+        rt.sizeDelta = new Vector2(400, 300);
+        rt.anchoredPosition = Vector2.zero;
+        splicingPanel.AddComponent<Image>().color = new Color(0, 0, 0, 0.8f);
+
+        GameObject infoObj = new GameObject("SplicingInfo");
+        infoObj.transform.SetParent(splicingPanel.transform, false);
+        splicingInfo = infoObj.AddComponent<TextMeshProUGUI>();
+        splicingInfo.fontSize = 20;
+        splicingInfo.alignment = TextAlignmentOptions.Center;
+        splicingInfo.rectTransform.sizeDelta = new Vector2(380, 280);
+    }
+
+    void UpdateSplicingInfo()
+    {
+        if (splicingInfo == null) return;
+        
+        if (farmingManager == null || farmingManager.selectedSeed == null)
+        {
+            splicingInfo.text = "Select a seed in hotbar first!\n(Tab to close)";
+            return;
+        }
+
+        int goldCost = GeneticsLabManager.Instance != null ? GeneticsLabManager.Instance.splicingCost : 100;
+        int dnaCost = GeneticsLabManager.Instance != null ? GeneticsLabManager.Instance.dnaCost : 1;
+
+        splicingInfo.text = $"Splicing: {farmingManager.selectedSeed.GetDisplayName()}\n" +
+                            $"<size=16>Cost: {goldCost} Gold + {dnaCost} DNA</size>\n\n" +
+                            $"Press <color=red>[R]</color> for Red DNA (Offense)\n" +
+                            $"Press <color=blue>[B]</color> for Blue DNA (Defense)\n" +
+                            $"Press <color=green>[G]</color> for Green DNA (Utility)\n\n" +
+                            $"(Tab to close)";
+    }
+
+    void Splice(string type)
+    {
+        if (farmingManager != null && farmingManager.selectedSeed != null && GeneticsLabManager.Instance != null)
+        {
+            GeneticsLabManager.Instance.Splice(farmingManager.selectedSeed, type);
+            UpdateSplicingInfo();
+        }
     }
 }

@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
+using System.Linq;
 
 public class FarmingManager : MonoBehaviour
 {
@@ -9,8 +10,8 @@ public class FarmingManager : MonoBehaviour
     
     [Header("Current Selection")]
     public ToolType activeTool = ToolType.None;
-    public CropData selectedCrop;
-    public List<CropData> availableCrops = new List<CropData>();
+    public SeedItem selectedSeed;
+    public List<CropData> allCropAssets = new List<CropData>();
     
     [Header("Tilemaps")]
     public Tilemap groundMap;
@@ -23,10 +24,6 @@ public class FarmingManager : MonoBehaviour
     public TileBase dirtTile;
     public TileBase soilTile;
     
-    [Header("Bucket Settings")]
-    public int bucketUses = 0;
-    public int maxBucketUses = 10;
-
     [Header("Energy Costs")]
     public float shovelCost = 5f;
     public float hoeCost = 4f;
@@ -46,9 +43,18 @@ public class FarmingManager : MonoBehaviour
         if (!shrubsMap) shrubsMap = GameObject.Find("shrubs")?.GetComponent<Tilemap>();
 
         // Ensure PlayerStatsManager exists
-        if (FindObjectOfType<PlayerStatsManager>() == null)
+        if (PlayerStatsManager.Instance == null)
         {
             new GameObject("PlayerStats").AddComponent<PlayerStatsManager>();
+        }
+
+        // Ensure InventoryManager exists
+        if (InventoryManager.Instance == null)
+        {
+            var inv = new GameObject("Inventory").AddComponent<InventoryManager>();
+            // Start with some base seeds
+            inv.AddSeed("Corn", null, 2);
+            inv.AddSeed("Wheat", null, 2);
         }
 
         RefreshCropList();
@@ -58,49 +64,73 @@ public class FarmingManager : MonoBehaviour
     public void RefreshCropList()
     {
         CropData[] allCrops = Resources.LoadAll<CropData>("Crops");
-        availableCrops.Clear();
+        allCropAssets.Clear();
         foreach (var crop in allCrops)
         {
             if (crop != null && crop.cropPrefab != null)
-                availableCrops.Add(crop);
+                allCropAssets.Add(crop);
         }
-
-        if (availableCrops.Count > 0 && (selectedCrop == null || !availableCrops.Contains(selectedCrop)))
-            selectedCrop = availableCrops[0];
-            
-        Debug.Log("Farming system ready with " + availableCrops.Count + " crops.");
+        Debug.Log("Farming system ready with " + allCropAssets.Count + " crop types found in Resources.");
     }
 
     void Update()
     {
-        if (Mouse.current == null || Keyboard.current == null) return;
+        var kb = Keyboard.current;
+        var ms = Mouse.current;
+        if (ms == null || kb == null) return;
 
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (ms.leftButton.wasPressedThisFrame)
         {
             HandleInteraction();
         }
         
-        if (Keyboard.current.digit1Key.wasPressedThisFrame) activeTool = ToolType.Shovel;
-        if (Keyboard.current.digit2Key.wasPressedThisFrame) activeTool = ToolType.Hoe;
-        if (Keyboard.current.digit3Key.wasPressedThisFrame) activeTool = ToolType.Bucket;
-        if (Keyboard.current.digit4Key.wasPressedThisFrame) activeTool = ToolType.Seeds;
-        if (Keyboard.current.digit6Key.wasPressedThisFrame) activeTool = ToolType.Sickle;
+        if (kb.digit1Key.wasPressedThisFrame) activeTool = ToolType.Shovel;
+        if (kb.digit2Key.wasPressedThisFrame) activeTool = ToolType.Hoe;
+        if (kb.digit3Key.wasPressedThisFrame) activeTool = ToolType.Bucket;
         
-        if (Keyboard.current.digit5Key.wasPressedThisFrame)
+        if (kb.digit4Key.wasPressedThisFrame)
         {
-            CycleCrops();
+            if (activeTool != ToolType.Seeds)
+            {
+                activeTool = ToolType.Seeds;
+                if (selectedSeed == null || !InventoryManager.Instance.HasSeed(selectedSeed))
+                {
+                    var available = InventoryManager.Instance.GetAllAvailableSeeds();
+                    if (available.Count > 0) selectedSeed = available[0];
+                }
+            }
+            else
+            {
+                CycleCrops();
+            }
         }
+
+        if (kb.digit5Key.wasPressedThisFrame) activeTool = ToolType.Sickle;
     }
 
     void CycleCrops()
     {
-        if (availableCrops.Count == 0) RefreshCropList();
-        if (availableCrops.Count == 0) return;
+        var available = InventoryManager.Instance.GetAllAvailableSeeds();
+        if (available.Count == 0)
+        {
+            Debug.LogWarning("No seeds in inventory!");
+            selectedSeed = null;
+            return;
+        }
         
-        int currentIndex = availableCrops.IndexOf(selectedCrop);
-        int nextIndex = (currentIndex + 1) % availableCrops.Count;
-        selectedCrop = availableCrops[nextIndex];
-        Debug.Log("Selected Crop: " + selectedCrop.cropName + " (" + (nextIndex + 1) + "/" + availableCrops.Count + ")");
+        int currentIndex = -1;
+        for (int i = 0; i < available.Count; i++)
+        {
+            if (available[i].IsSameAs(selectedSeed))
+            {
+                currentIndex = i;
+                break;
+            }
+        }
+
+        int nextIndex = (currentIndex + 1) % available.Count;
+        selectedSeed = available[nextIndex];
+        Debug.Log("Selected Seed: " + selectedSeed.GetDisplayName());
     }
 
     void HandleInteraction()
@@ -109,7 +139,7 @@ public class FarmingManager : MonoBehaviour
         Vector3 mouseWorldPos = cam.ScreenToWorldPoint(new Vector3(mousePosition.x, mousePosition.y, -cam.transform.position.z));
         mouseWorldPos.z = 0;
         
-        Vector3Int cellPos = groundMap.WorldToCell(mouseWorldPos);
+        Vector3Int cellPos = groundMap != null ? groundMap.WorldToCell(mouseWorldPos) : Vector3Int.zero;
         PlayerStatsManager stats = PlayerStatsManager.Instance;
 
         switch (activeTool)
@@ -131,7 +161,6 @@ public class FarmingManager : MonoBehaviour
                 if (removed && stats.UseEnergy(shovelCost))
                 {
                     dirtMap.SetTile(cellPos, dirtTile);
-                    Debug.Log("Digging dirt at " + cellPos);
                 }
                 break;
                 
@@ -143,7 +172,6 @@ public class FarmingManager : MonoBehaviour
                     {
                         dirtMap.SetTile(cellPos, null);
                         soilMap.SetTile(cellPos, soilTile);
-                        Debug.Log("Tilling soil at " + cellPos);
                     }
                 }
                 break;
@@ -151,10 +179,10 @@ public class FarmingManager : MonoBehaviour
             case ToolType.Bucket:
                 if (waterMap != null && waterMap.HasTile(cellPos))
                 {
-                    bucketUses = maxBucketUses;
+                    stats.bucketUses = stats.maxBucketUses;
                     Debug.Log("Bucket refilled!");
                 }
-                else if (bucketUses > 0 && stats.currentEnergy >= bucketCost)
+                else if (stats.bucketUses > 0 && stats.currentEnergy >= bucketCost)
                 {
                     if (WaterCropAt(mouseWorldPos))
                     {
@@ -164,6 +192,11 @@ public class FarmingManager : MonoBehaviour
                 break;
                 
             case ToolType.Seeds:
+                if (selectedSeed == null || !InventoryManager.Instance.HasSeed(selectedSeed))
+                {
+                    Debug.Log("No seeds selected or available!");
+                    break;
+                }
                 if (stats.currentEnergy < seedCost) break;
                 if (soilMap != null && soilMap.HasTile(cellPos))
                 {
@@ -193,8 +226,7 @@ public class FarmingManager : MonoBehaviour
             if (crop != null && !crop.isWatered)
             {
                 crop.Water();
-                bucketUses--;
-                Debug.Log("Watered " + crop.name + ". Bucket uses: " + bucketUses);
+                PlayerStatsManager.Instance.bucketUses--;
                 return true;
             }
         }
@@ -206,28 +238,41 @@ public class FarmingManager : MonoBehaviour
         Vector3 worldPos = soilMap.GetCellCenterWorld(cellPos);
         if (Physics2D.OverlapPoint(worldPos) == null)
         {
-            if (selectedCrop != null && selectedCrop.cropPrefab != null)
+            CropData asset = allCropAssets.FirstOrDefault(c => c.cropName == selectedSeed.cropName);
+            if (asset != null && asset.cropPrefab != null)
             {
-                GameObject newCrop = Instantiate(selectedCrop.cropPrefab, worldPos, Quaternion.identity);
-                newCrop.name = selectedCrop.cropName;
-                
-                CropInstance instance = newCrop.AddComponent<CropInstance>();
-                instance.data = selectedCrop;
-                
-                if (newCrop.GetComponent<Collider2D>() == null)
+                if (InventoryManager.Instance.ConsumeSeed(selectedSeed))
                 {
-                    CircleCollider2D col = newCrop.AddComponent<CircleCollider2D>();
-                    col.radius = 0.4f;
-                    col.isTrigger = true;
+                    GameObject newCrop = Instantiate(asset.cropPrefab, worldPos, Quaternion.identity);
+                    newCrop.name = asset.cropName;
+                    newCrop.tag = "Plant";
+                    
+                    CropInstance instance = newCrop.AddComponent<CropInstance>();
+                    instance.data = asset;
+                    instance.traits = new List<string>(selectedSeed.traits);
+                    instance.isModded = instance.traits.Count > 0;
+                    
+                    if (newCrop.GetComponent<Collider2D>() == null)
+                    {
+                        CircleCollider2D col = newCrop.AddComponent<CircleCollider2D>();
+                        col.radius = 0.4f;
+                        col.isTrigger = true;
+                    }
+                    
+                    if (newCrop.GetComponent<PlantCombat>() == null)
+                    {
+                        newCrop.AddComponent<PlantCombat>();
+                    }
+                    
+                    Debug.Log("Planted " + selectedSeed.GetDisplayName());
+                    
+                    if (!InventoryManager.Instance.HasSeed(selectedSeed))
+                    {
+                        var available = InventoryManager.Instance.GetAllAvailableSeeds();
+                        selectedSeed = available.Count > 0 ? available[0] : null;
+                    }
+                    return true;
                 }
-                
-                if (newCrop.GetComponent<PlantCombat>() == null)
-                {
-                    newCrop.AddComponent<PlantCombat>();
-                }
-                
-                Debug.Log("Planted " + selectedCrop.cropName);
-                return true;
             }
         }
         return false;
@@ -239,26 +284,22 @@ public class FarmingManager : MonoBehaviour
         if (hit != null)
         {
             CropInstance crop = hit.GetComponent<CropInstance>();
-            // Only harvest if mature
             if (crop != null && crop.currentStage >= crop.data.maxGrowthStages - 1)
             {
                 PlayerStatsManager stats = PlayerStatsManager.Instance;
-                
-                // 1. Give Gold (The crop item is "sold" automatically for simplicity, or we add inventory)
                 stats.AddGold(crop.data.goldValue);
                 
-                // 2. 50% chance for seed
+                // 50% chance for seed
                 if (Random.value <= 0.5f)
                 {
-                    Debug.Log("Bonus: Seed found!");
-                    // In a real inventory we'd add it back, for now just log
+                    InventoryManager.Instance.AddSeed(crop.data.cropName, crop.traits, 1);
                 }
                 
-                // 3. 30% chance for DNA (if modded)
+                // 30% chance for DNA (if modded)
                 if (crop.isModded && Random.value <= 0.3f)
                 {
-                    stats.AddDNA(5);
-                    Debug.Log("Bonus: DNA Sample collected!");
+                    string[] types = {"red", "blue", "green"};
+                    stats.AddDNA(types[Random.Range(0,3)], 1);
                 }
                 
                 Destroy(crop.gameObject);

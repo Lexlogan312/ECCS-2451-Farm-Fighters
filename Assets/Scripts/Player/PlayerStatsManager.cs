@@ -5,23 +5,39 @@ public class PlayerStatsManager : MonoBehaviour
     public static PlayerStatsManager Instance;
 
     [Header("Currency")]
-    public int gold = 0;
-    public int totalDNA = 0;
+    public int gold = 100;
+    public int redDNA = 0;
+    public int blueDNA = 0;
+    public int greenDNA = 0;
+
+    public int totalDNA { get { return redDNA + blueDNA + greenDNA; } }
 
     [Header("Energy")]
     public float currentEnergy = 100f;
     public float maxEnergy = 100f;
-    public float energyRestoreRate = 0.5f; // Energy per second
+    public float energyRestoreRate = 0.5f;
+
+    [Header("Tools")]
+    public int bucketUses = 0;
+    public int maxBucketUses = 10;
+ 
     
     private void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
     }
 
     private void Start()
     {
-        // Link to TimeManager for daily reset
         TimeManager tm = Object.FindFirstObjectByType<TimeManager>();
         if (tm != null)
         {
@@ -31,7 +47,6 @@ public class PlayerStatsManager : MonoBehaviour
 
     private void Update()
     {
-        // Passive restoration over time
         if (currentEnergy < maxEnergy)
         {
             RestoreEnergy(energyRestoreRate * Time.deltaTime);
@@ -43,7 +58,6 @@ public class PlayerStatsManager : MonoBehaviour
         if (currentEnergy >= amount)
         {
             currentEnergy -= amount;
-            Debug.Log($"Energy used: {amount}. Remaining: {currentEnergy}");
             return true;
         }
         else
@@ -59,10 +73,21 @@ public class PlayerStatsManager : MonoBehaviour
         Debug.Log($"Gold added: {amount}. Total: {gold}");
     }
 
+    public void AddDNA(string type, int amount)
+    {
+        switch(type.ToLower())
+        {
+            case "red": redDNA += amount; break;
+            case "blue": blueDNA += amount; break;
+            case "green": greenDNA += amount; break;
+            default: redDNA += amount; break;
+        }
+        Debug.Log($"{type} DNA added: {amount}. R:{redDNA} B:{blueDNA} G:{greenDNA}");
+    }
+
     public void AddDNA(int amount)
     {
-        totalDNA += amount;
-        Debug.Log($"DNA added: {amount}. Total: {totalDNA}");
+        AddDNA("red", amount);
     }
 
     public void RestoreEnergy(float amount)

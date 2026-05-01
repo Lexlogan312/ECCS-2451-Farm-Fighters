@@ -17,5 +17,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Marketplace.unity
     guid: 652002d9495f64c45b791eb1757c5b20
+  - enabled: 1
+    path: Assets/Scenes/FarmHouseIndoors.unity
+    guid: 76cc535f43195484bb0d483643bff808
+  - enabled: 1
+    path: Assets/Scenes/DNAWorkshop.unity
+    guid: d5f8659c629e540a9bfe554aba6dc96a
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
