@@ -54,11 +54,10 @@ public class EnemyHealth : MonoBehaviour
     
     void FindNewTarget()
     {
-        // First try to find plants
+        // 1. First priority: Plants
         GameObject[] plants = GameObject.FindGameObjectsWithTag("Plant");
         if (plants.Length > 0)
         {
-            // Find nearest plant
             float nearestDist = Mathf.Infinity;
             GameObject nearest = null;
             
@@ -79,7 +78,14 @@ public class EnemyHealth : MonoBehaviour
             }
         }
         
-        // If no plants, target player
+        // 2. Second priority: The House
+        if (HouseHealth.Instance != null)
+        {
+            target = HouseHealth.Instance.transform;
+            return;
+        }
+
+        // 3. Third priority: Player
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
         {
@@ -89,12 +95,24 @@ public class EnemyHealth : MonoBehaviour
     
     void AttackTarget()
     {
+        // Damage Plants
         PlantCombat plant = target.GetComponent<PlantCombat>();
         if (plant != null)
         {
             plant.TakeDamage(damage);
-            Debug.Log(gameObject.name + " attacked plant for " + damage + " damage!");
+            return;
         }
+
+        // Damage House
+        HouseHealth house = target.GetComponent<HouseHealth>();
+        if (house != null)
+        {
+            house.TakeDamage(damage);
+            return;
+        }
+
+        // Damage Player (future proofing)
+        // if (target.CompareTag("Player")) ...
     }
     
     public void TakeDamage(float dmg)
@@ -125,11 +143,14 @@ public class EnemyHealth : MonoBehaviour
     {
         Debug.Log(gameObject.name + " died!");
         
-        // Drop DNA
-        DNAManager dna = Object.FindFirstObjectByType<DNAManager>();
-        if (dna != null)
+        // Drop DNA based on types (simple random for now)
+        if (PlayerStatsManager.Instance != null)
         {
-            dna.CollectDNA(Random.Range(1, 4));
+            string[] types = {"red", "blue", "green"};
+            if (Random.value <= 0.3f)
+            {
+                PlayerStatsManager.Instance.AddDNA(types[Random.Range(0, 3)], 1);
+            }
         }
         
         Destroy(gameObject);

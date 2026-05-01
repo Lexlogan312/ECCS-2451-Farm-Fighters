@@ -7,12 +7,25 @@ public class EnemySpawner : MonoBehaviour
     public GameObject[] enemyTypes;
     public Transform[] spawnPoints;
     public int enemiesPerWave = 5;
-    public float timeBetweenWaves = 30f;
+    public float timeBetweenWaves = 20f;
+    public int totalWavesPerNight = 3;
     
     private float nextWaveTime;
     private bool spawningActive = false;
     private int waveNumber = 0;
     
+    public int CurrentWave => waveNumber;
+    public int TotalWaves => totalWavesPerNight;
+    public bool IsSpawningActive => spawningActive;
+
+    public void RestoreWaveState(int waveNum, bool isActive)
+    {
+        waveNumber = waveNum;
+        spawningActive = isActive;
+        if (isActive) nextWaveTime = Time.time + timeBetweenWaves;
+    }
+
+
     void Start()
     {
         TimeManager tm = Object.FindFirstObjectByType<TimeManager>();
@@ -27,9 +40,22 @@ public class EnemySpawner : MonoBehaviour
     {
         if (spawningActive && Time.time >= nextWaveTime)
         {
-            SpawnWave();
-            nextWaveTime = Time.time + timeBetweenWaves;
+            if (waveNumber < totalWavesPerNight)
+            {
+                SpawnWave();
+                nextWaveTime = Time.time + timeBetweenWaves;
+            }
+            else
+            {
+                spawningActive = false;
+                Debug.Log("🏁 All waves spawned for tonight!");
+            }
         }
+    }
+
+    public bool IsSpawningComplete()
+    {
+        return waveNumber >= totalWavesPerNight;
     }
     
     void StartSpawning()
@@ -43,41 +69,30 @@ public class EnemySpawner : MonoBehaviour
     void StopSpawning()
     {
         spawningActive = false;
-        
-        // Clear all enemies
-        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
-        foreach (GameObject enemy in enemies)
-        {
-            Destroy(enemy);
-        }
-        
-        Debug.Log("☀️ Enemies cleared!");
     }
     
     void SpawnWave()
     {
         waveNumber++;
         
-        // Scale difficulty
         TimeManager tm = Object.FindFirstObjectByType<TimeManager>();
         int difficultyMultiplier = tm != null ? tm.currentDay : 1;
         int scaledEnemies = enemiesPerWave + (difficultyMultiplier - 1);
         
-        Debug.Log("⚔️ WAVE " + waveNumber + " - Spawning " + scaledEnemies + " enemies!");
+        Debug.Log("⚔️ WAVE " + waveNumber + "/" + totalWavesPerNight + " - Spawning " + scaledEnemies + " enemies!");
         
         for (int i = 0; i < scaledEnemies; i++)
         {
-            if (spawnPoints.Length > 0 && enemyTypes.Length > 0)
+            if (spawnPoints != null && spawnPoints.Length > 0 && enemyTypes != null && enemyTypes.Length > 0)
             {
                 Transform spawnPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
                 GameObject enemyType = enemyTypes[Random.Range(0, enemyTypes.Length)];
                 GameObject enemy = Instantiate(enemyType, spawnPoint.position, Quaternion.identity);
                 
-                // Scale enemy health based on day
                 EnemyHealth health = enemy.GetComponent<EnemyHealth>();
                 if (health != null)
                 {
-                    health.maxHealth *= (1 + (difficultyMultiplier - 1) * 0.1f); // +10% per day
+                    health.maxHealth *= (1 + (difficultyMultiplier - 1) * 0.1f);
                     health.currentHealth = health.maxHealth;
                 }
                 

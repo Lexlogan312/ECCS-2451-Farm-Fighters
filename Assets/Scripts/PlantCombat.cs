@@ -13,10 +13,12 @@ public class PlantCombat : MonoBehaviour
     public bool isFullyGrown = false;
     
     private float lastAttackTime;
+    private PlantTrait[] traits;
     
     void Start()
     {
         currentHealth = maxHealth;
+        traits = GetComponents<PlantTrait>();
     }
     
     void Update()
@@ -53,6 +55,9 @@ public class PlantCombat : MonoBehaviour
                 enemyHealth.TakeDamage(damage);
                 lastAttackTime = Time.time;
                 
+                // Trait Hook
+                foreach(var trait in traits) trait.OnAttack();
+                
                 // Visual feedback
                 Debug.Log(gameObject.name + " attacked for " + damage + " damage!");
                 CreateAttackEffect(nearest.transform.position);
@@ -65,6 +70,9 @@ public class PlantCombat : MonoBehaviour
         currentHealth -= dmg;
         Debug.Log(gameObject.name + " took " + dmg + " damage. HP: " + currentHealth);
         
+        // Trait Hook
+        foreach(var trait in traits) trait.OnTakeDamage(dmg);
+
         if (currentHealth <= 0)
         {
             Die();
@@ -79,7 +87,6 @@ public class PlantCombat : MonoBehaviour
     
     void CreateAttackEffect(Vector3 position)
     {
-        // Create multiple particles
         for (int i = 0; i < 3; i++)
         {
             GameObject effect = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -96,12 +103,12 @@ public class PlantCombat : MonoBehaviour
 
     public void ShowUpgradeEffect()
     {
-    SpriteRenderer sr = GetComponent<SpriteRenderer>();
-    if (sr != null)
-    {
-        sr.color = Color.green;
-        Invoke("ResetColor", 0.5f);
-    }
+        SpriteRenderer sr = GetComponent<SpriteRenderer>();
+        if (sr != null)
+        {
+            sr.color = Color.green;
+            Invoke("ResetColor", 0.5f);
+        }
     }
 
     void ResetColor()

@@ -8,21 +8,21 @@ public class DNAManager : MonoBehaviour
     {
         if (PlayerStatsManager.Instance != null)
         {
-            PlayerStatsManager.Instance.AddDNA(amount);
+            PlayerStatsManager.Instance.AddDNA("red", amount);
         }
     }
     
     public bool CanUpgrade()
     {
         if (PlayerStatsManager.Instance == null) return false;
-        return PlayerStatsManager.Instance.totalDNA >= dnaPerUpgrade;
+        return PlayerStatsManager.Instance.redDNA >= dnaPerUpgrade;
     }
     
     public void UpgradePlant(PlantCombat plant)
     {
         if (!CanUpgrade()) return;
         
-        PlayerStatsManager.Instance.totalDNA -= dnaPerUpgrade;
+        PlayerStatsManager.Instance.redDNA -= dnaPerUpgrade;
         
         plant.maxHealth *= 1.25f;
         plant.currentHealth = plant.maxHealth;
@@ -35,6 +35,6 @@ public class DNAManager : MonoBehaviour
         
         plant.ShowUpgradeEffect();
         
-        Debug.Log("✨ Plant UPGRADED! DNA remaining: " + PlayerStatsManager.Instance.totalDNA);
+        Debug.Log("✨ Plant UPGRADED! DNA remaining: " + PlayerStatsManager.Instance.redDNA);
     }
 }
