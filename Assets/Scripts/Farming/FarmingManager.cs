@@ -6,12 +6,13 @@ using System.Linq;
 
 public class FarmingManager : MonoBehaviour
 {
-    public enum ToolType { None, Shovel, Hoe, Bucket, Seeds, Sickle }
+    public enum ToolType { None, Shovel, Hoe, Bucket, Seeds, Move, Sickle }
     
     [Header("Current Selection")]
     public ToolType activeTool = ToolType.None;
     public SeedItem selectedSeed;
     public List<CropData> allCropAssets = new List<CropData>();
+    public CropSaveData heldCrop;
     
     [Header("Tilemaps")]
     public Tilemap groundMap;
@@ -29,6 +30,7 @@ public class FarmingManager : MonoBehaviour
     public float hoeCost = 4f;
     public float bucketCost = 2f;
     public float seedCost = 2f;
+    public float moveCost = 2f;
     public float sickleCost = 3f;
     
     private Camera cam;
@@ -42,17 +44,14 @@ public class FarmingManager : MonoBehaviour
         if (!waterMap) waterMap = GameObject.Find("water")?.GetComponent<Tilemap>();
         if (!shrubsMap) shrubsMap = GameObject.Find("shrubs")?.GetComponent<Tilemap>();
 
-        // Ensure PlayerStatsManager exists
         if (PlayerStatsManager.Instance == null)
         {
             new GameObject("PlayerStats").AddComponent<PlayerStatsManager>();
         }
 
-        // Ensure InventoryManager exists
         if (InventoryManager.Instance == null)
         {
             var inv = new GameObject("Inventory").AddComponent<InventoryManager>();
-            // Start with some base seeds
             inv.AddSeed("Corn", null, 2);
             inv.AddSeed("Wheat", null, 2);
         }
@@ -105,7 +104,8 @@ public class FarmingManager : MonoBehaviour
             }
         }
 
-        if (kb.digit5Key.wasPressedThisFrame) activeTool = ToolType.Sickle;
+        if (kb.digit5Key.wasPressedThisFrame) activeTool = ToolType.Move;
+        if (kb.digit6Key.wasPressedThisFrame) activeTool = ToolType.Sickle;
     }
 
     void CycleCrops()
@@ -207,6 +207,71 @@ public class FarmingManager : MonoBehaviour
                 }
                 break;
 
+            case ToolType.Move:
+                if (stats.currentEnergy < moveCost) break;
+                if (heldCrop == null)
+                {
+                    Collider2D[] hits = Physics2D.OverlapCircleAll(mouseWorldPos, 0.5f);
+                    foreach (var hit in hits)
+                    {
+                        CropInstance crop = hit.GetComponent<CropInstance>();
+                        if (crop != null)
+                        {
+                            heldCrop = new CropSaveData
+                            {
+                                cropName = crop.data.cropName,
+                                currentStage = crop.currentStage,
+                                isWatered = crop.isWatered,
+                                traits = new List<string>(crop.traits)
+                            };
+                            Destroy(crop.gameObject);
+                            stats.UseEnergy(moveCost);
+                            Debug.Log("Picked up " + heldCrop.cropName);
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    if (soilMap != null && soilMap.HasTile(cellPos))
+                    {
+                        Vector3 worldPos = soilMap.GetCellCenterWorld(cellPos);
+                        if (Physics2D.OverlapPoint(worldPos) == null)
+                        {
+                            CropData asset = allCropAssets.FirstOrDefault(c => c.cropName == heldCrop.cropName);
+                            if (asset != null && asset.cropPrefab != null)
+                            {
+                                GameObject newCrop = Instantiate(asset.cropPrefab, worldPos, Quaternion.identity);
+                                newCrop.name = asset.cropName;
+                                newCrop.tag = "Plant";
+                                
+                                CropInstance ci = newCrop.AddComponent<CropInstance>();
+                                ci.data = asset;
+                                ci.currentStage = heldCrop.currentStage;
+                                ci.isWatered = heldCrop.isWatered;
+                                ci.traits = new List<string>(heldCrop.traits);
+                                ci.isModded = ci.traits.Count > 0;
+                                
+                                if (newCrop.GetComponent<Collider2D>() == null)
+                                {
+                                    CircleCollider2D col = newCrop.AddComponent<CircleCollider2D>();
+                                    col.radius = 0.4f;
+                                    col.isTrigger = true;
+                                }
+                                if (newCrop.GetComponent<PlantCombat>() == null)
+                                {
+                                    newCrop.AddComponent<PlantCombat>();
+                                }
+                                
+                                Debug.Log("Placed " + heldCrop.cropName);
+                                heldCrop = null;
+                                stats.UseEnergy(moveCost);
+                            }
+                        }
+                    }
+                }
+                break;
+
             case ToolType.Sickle:
                 if (stats.currentEnergy < sickleCost) break;
                 if (HarvestCropAt(mouseWorldPos))
@@ -219,8 +284,8 @@ public class FarmingManager : MonoBehaviour
 
     bool WaterCropAt(Vector3 worldPos)
     {
-        Collider2D hit = Physics2D.OverlapPoint(worldPos);
-        if (hit != null)
+        Collider2D[] hits = Physics2D.OverlapCircleAll(worldPos, 0.5f);
+        foreach (var hit in hits)
         {
             CropInstance crop = hit.GetComponent<CropInstance>();
             if (crop != null && !crop.isWatered)
@@ -280,8 +345,8 @@ public class FarmingManager : MonoBehaviour
 
     bool HarvestCropAt(Vector3 worldPos)
     {
-        Collider2D hit = Physics2D.OverlapPoint(worldPos);
-        if (hit != null)
+        Collider2D[] hits = Physics2D.OverlapCircleAll(worldPos, 0.5f);
+        foreach (var hit in hits)
         {
             CropInstance crop = hit.GetComponent<CropInstance>();
             if (crop != null && crop.currentStage >= crop.data.maxGrowthStages - 1)
