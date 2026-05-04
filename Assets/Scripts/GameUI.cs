@@ -25,6 +25,9 @@ public class GameUI : MonoBehaviour
     public GameObject splicingPanel;
     public TextMeshProUGUI splicingInfo;
 
+    [Header("Night Overlay")]
+    public Image nightOverlay;
+
     private TimeManager timeManager;
     private FarmingManager farmingManager;
     
@@ -45,6 +48,15 @@ public class GameUI : MonoBehaviour
     void Start()
     {
         FindManagers();
+        
+        if (nightOverlay == null)
+        {
+            Transform overlayObj = transform.Find("NightOverlay");
+            if (overlayObj != null)
+            {
+                nightOverlay = overlayObj.GetComponent<Image>();
+            }
+        }
     }
     
     void Update()
@@ -57,12 +69,41 @@ public class GameUI : MonoBehaviour
         UpdateStatus();
         UpdateHotbar();
         HandleTemporarySplicingInput();
+        UpdateNightOverlay();
     }
 
     void FindManagers()
     {
         timeManager = Object.FindFirstObjectByType<TimeManager>();
         farmingManager = Object.FindFirstObjectByType<FarmingManager>();
+    }
+
+    void UpdateNightOverlay()
+    {
+        if (timeManager == null || nightOverlay == null) return;
+
+        float alpha = 0f;
+        float time = timeManager.currentTime;
+
+        // Day starts at 360 (6 AM), Night starts at 1140 (7 PM)
+        if (time >= 1140f) // Sunset/Night
+        {
+            // Fade in over 2 hours (120 minutes), from 1140 to 1260
+            float progress = Mathf.Clamp01((time - 1140f) / 120f);
+            alpha = Mathf.Lerp(0f, 0.7f, progress);
+        }
+        else if (time < 360f) // Early morning before reset
+        {
+            alpha = 0.7f;
+        }
+        else // Daytime
+        {
+            alpha = 0f;
+        }
+
+        Color c = nightOverlay.color;
+        c.a = alpha;
+        nightOverlay.color = c;
     }
 
     void UpdateStatus()
@@ -107,18 +148,19 @@ public class GameUI : MonoBehaviour
 
     void UpdateHotbar()
     {
-        if (farmingManager == null || slotTexts.Count < 5) return;
+        if (farmingManager == null || slotTexts.Count < 6) return;
 
-        // Slot indices: 0: Shovel, 1: Hoe, 2: Bucket, 3: Seeds, 4: Sickle
+        // Slot indices: 0: Shovel, 1: Hoe, 2: Bucket, 3: Seeds, 4: Move, 5: Sickle
         FarmingManager.ToolType[] tools = { 
             FarmingManager.ToolType.Shovel, 
             FarmingManager.ToolType.Hoe, 
             FarmingManager.ToolType.Bucket, 
             FarmingManager.ToolType.Seeds, 
+            FarmingManager.ToolType.Move,
             FarmingManager.ToolType.Sickle 
         };
 
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 6; i++)
         {
             if (i >= slotTexts.Count || slotTexts[i] == null) continue;
 
@@ -145,10 +187,23 @@ public class GameUI : MonoBehaviour
             int bucketUses = PlayerStatsManager.Instance != null ? PlayerStatsManager.Instance.bucketUses : 0;
             slotTexts[2].text = "3: Bucket (" + bucketUses + ")";
         }
-            
-        // Slot 4 (5: Sickle)
+
+        // Slot 4 (5: Move)
         if (slotTexts.Count > 4 && slotTexts[4] != null)
-            slotTexts[4].text = "5: Sickle";
+        {
+            if (farmingManager.heldCrop != null)
+            {
+                slotTexts[4].text = "5: Move [" + farmingManager.heldCrop.cropName + "]";
+            }
+            else
+            {
+                slotTexts[4].text = "5: Move";
+            }
+        }
+            
+        // Slot 5 (6: Sickle)
+        if (slotTexts.Count > 5 && slotTexts[5] != null)
+            slotTexts[5].text = "6: Sickle";
     }
 
     void HandleTemporarySplicingInput()
