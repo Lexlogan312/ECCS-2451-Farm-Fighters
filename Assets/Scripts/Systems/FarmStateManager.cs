@@ -26,6 +26,7 @@ public class CropSaveData
     public Vector3 position;
     public string cropName;
     public int currentStage;
+    public float growthTimer;
     public bool isWatered;
     public List<string> traits;
 }
@@ -36,6 +37,8 @@ public class FarmSceneData
     public List<TileSaveData> tiles = new List<TileSaveData>();
     public List<CropSaveData> activeCrops = new List<CropSaveData>();
     public List<EnemySaveData> activeEnemies = new List<EnemySaveData>();
+    public CropSaveData heldCrop;
+    public bool isHoldingCrop;
     public int waveNumber;
     public bool spawningActive;
 }
@@ -45,7 +48,6 @@ public class FarmStateManager : MonoBehaviour
     public static FarmStateManager Instance;
     public FarmSceneData lastSavedData;
     public bool hasValidSaveData = false;
-
 
     private void Awake()
     {
@@ -63,7 +65,6 @@ public class FarmStateManager : MonoBehaviour
 
     public void SaveFarmState()
     {
-        // Only save if we are actually in the Farm scene
         if (SceneManager.GetActiveScene().name != "Farm") return;
 
         FarmingManager fm = Object.FindFirstObjectByType<FarmingManager>();
@@ -72,26 +73,25 @@ public class FarmStateManager : MonoBehaviour
         lastSavedData = new FarmSceneData();
         hasValidSaveData = true;
 
-        // 1. Save Map changes
         SaveTilemap(fm.dirtMap, "dirt", lastSavedData.tiles);
         SaveTilemap(fm.soilMap, "soil", lastSavedData.tiles);
 
-        // 2. Save Crops
         CropInstance[] crops = Object.FindObjectsByType<CropInstance>(FindObjectsSortMode.None);
         foreach (var crop in crops)
         {
             if (crop.data == null) continue;
+            string resolvedName = !string.IsNullOrEmpty(crop.data.cropName) ? crop.data.cropName : crop.data.name;
             lastSavedData.activeCrops.Add(new CropSaveData
             {
                 position = crop.transform.position,
-                cropName = crop.data.cropName,
+                cropName = resolvedName,
                 currentStage = crop.currentStage,
+                growthTimer = crop.growthTimer,
                 isWatered = crop.isWatered,
                 traits = new List<string>(crop.traits)
             });
         }
 
-        // 3. Save Enemies
         EnemyHealth[] enemies = Object.FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None);
         foreach (var enemy in enemies)
         {
@@ -110,6 +110,9 @@ public class FarmStateManager : MonoBehaviour
             lastSavedData.waveNumber = spawner.CurrentWave;
             lastSavedData.spawningActive = spawner.IsSpawningActive;
         }
+
+        lastSavedData.heldCrop = fm.heldCrop;
+        lastSavedData.isHoldingCrop = fm.isHoldingCrop;
         
         Debug.Log($"Farm state saved: {lastSavedData.tiles.Count} tiles, {lastSavedData.activeCrops.Count} crops, {lastSavedData.activeEnemies.Count} enemies.");
     }
@@ -131,14 +134,12 @@ public class FarmStateManager : MonoBehaviour
     {
         if (scene.name == "Farm" && hasValidSaveData)
         {
-            // Delay restoration slightly to ensure scene objects are fully ready
             StartCoroutine(RestoreRoutine());
         }
     }
 
     System.Collections.IEnumerator RestoreRoutine()
     {
-        // Wait for one frame
         yield return null;
         RestoreFarmState();
     }
@@ -152,17 +153,14 @@ public class FarmStateManager : MonoBehaviour
             return;
         }
 
-        // Only clear if we actually have data to restore, preventing accidental deletion on first load
         if (lastSavedData == null || !hasValidSaveData) return;
 
-        // Clear existing to avoid duplicates
         CropInstance[] existingCrops = Object.FindObjectsByType<CropInstance>(FindObjectsSortMode.None);
         foreach (var e in existingCrops) Destroy(e.gameObject);
         
         if (fm.dirtMap) fm.dirtMap.ClearAllTiles();
         if (fm.soilMap) fm.soilMap.ClearAllTiles();
 
-        // Restore Tiles
         foreach (var tData in lastSavedData.tiles)
         {
             if (tData.tileType == "dirt" && fm.dirtMap) 
@@ -170,15 +168,16 @@ public class FarmStateManager : MonoBehaviour
             else if (tData.tileType == "soil" && fm.soilMap)
                 fm.soilMap.SetTile(tData.position, fm.soilTile);
             
-            // Also remove from ground/shrubs to be consistent
             if (fm.groundMap) fm.groundMap.SetTile(tData.position, null);
             if (fm.shrubsMap) fm.shrubsMap.SetTile(tData.position, null);
         }
 
-        // Restore Crops
         foreach (var cData in lastSavedData.activeCrops)
         {
-            CropData asset = fm.allCropAssets.FirstOrDefault(a => a.cropName == cData.cropName);
+            CropData asset = fm.allCropAssets.FirstOrDefault(c => 
+                (!string.IsNullOrEmpty(c.cropName) && c.cropName == cData.cropName) ||
+                c.name == cData.cropName);
+                
             if (asset == null) continue;
 
             GameObject newCrop = Instantiate(asset.cropPrefab, cData.position, Quaternion.identity);
@@ -188,6 +187,7 @@ public class FarmStateManager : MonoBehaviour
             CropInstance ci = newCrop.AddComponent<CropInstance>();
             ci.data = asset;
             ci.currentStage = cData.currentStage;
+            ci.growthTimer = cData.growthTimer;
             ci.isWatered = cData.isWatered;
             ci.traits = new List<string>(cData.traits);
             ci.isModded = ci.traits.Count > 0;
@@ -204,7 +204,6 @@ public class FarmStateManager : MonoBehaviour
             }
         }
 
-        // Restore Enemies
         EnemyHealth[] existingEnemies = Object.FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None);
         foreach(var e in existingEnemies) Destroy(e.gameObject);
 
@@ -238,6 +237,9 @@ public class FarmStateManager : MonoBehaviour
                 }
             }
         }
+
+        fm.heldCrop = lastSavedData.heldCrop;
+        fm.isHoldingCrop = lastSavedData.isHoldingCrop;
 
         Debug.Log("Farm state restored successfully.");
     }

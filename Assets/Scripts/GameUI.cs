@@ -191,7 +191,7 @@ public class GameUI : MonoBehaviour
         // Slot 4 (5: Move)
         if (slotTexts.Count > 4 && slotTexts[4] != null)
         {
-            if (farmingManager.heldCrop != null)
+            if (farmingManager.isHoldingCrop && farmingManager.heldCrop != null)
             {
                 slotTexts[4].text = "5: Move [" + farmingManager.heldCrop.cropName + "]";
             }
