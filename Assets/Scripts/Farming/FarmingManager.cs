@@ -6,6 +6,8 @@ using System.Linq;
 
 public class FarmingManager : MonoBehaviour
 {
+    public static FarmingManager Instance;
+    
     public enum ToolType { None, Shovel, Hoe, Bucket, Seeds, Move, Sickle }
     
     [Header("Current Selection")]
@@ -38,15 +40,35 @@ public class FarmingManager : MonoBehaviour
     
     private Camera cam;
 
-    void Start()
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+            transform.SetParent(null);
+            DontDestroyOnLoad(gameObject);
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+            OnSceneLoaded(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), UnityEngine.SceneManagement.LoadSceneMode.Single);
+        }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
+    }
+
+    private void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
     {
         cam = Camera.main;
-        if (!groundMap) groundMap = GameObject.Find("ground")?.GetComponent<Tilemap>();
-        if (!dirtMap) dirtMap = GameObject.Find("dirt")?.GetComponent<Tilemap>();
-        if (!soilMap) soilMap = GameObject.Find("tilled_soil")?.GetComponent<Tilemap>();
-        if (!waterMap) waterMap = GameObject.Find("water")?.GetComponent<Tilemap>();
-        if (!shrubsMap) shrubsMap = GameObject.Find("shrubs")?.GetComponent<Tilemap>();
+        groundMap = GameObject.Find("ground")?.GetComponent<Tilemap>();
+        dirtMap = GameObject.Find("dirt")?.GetComponent<Tilemap>();
+        soilMap = GameObject.Find("tilled_soil")?.GetComponent<Tilemap>();
+        waterMap = GameObject.Find("water")?.GetComponent<Tilemap>();
+        shrubsMap = GameObject.Find("shrubs")?.GetComponent<Tilemap>();
+    }
 
+    void Start()
+    {
         if (PlayerStatsManager.Instance == null)
         {
             new GameObject("PlayerStats").AddComponent<PlayerStatsManager>();
@@ -149,6 +171,8 @@ public class FarmingManager : MonoBehaviour
 
     void HandleInteraction()
     {
+        if (cam == null) return;
+        
         Vector2 mousePosition = Mouse.current.position.ReadValue();
         Vector3 mouseWorldPos = cam.ScreenToWorldPoint(new Vector3(mousePosition.x, mousePosition.y, -cam.transform.position.z));
         mouseWorldPos.z = 0;

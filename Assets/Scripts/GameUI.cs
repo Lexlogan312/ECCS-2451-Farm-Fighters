@@ -68,7 +68,6 @@ public class GameUI : MonoBehaviour
 
         UpdateStatus();
         UpdateHotbar();
-        HandleTemporarySplicingInput();
         UpdateNightOverlay();
     }
 
@@ -172,8 +171,17 @@ public class GameUI : MonoBehaviour
         // Slot 3 (4: Seeds)
         if (farmingManager.selectedSeed != null)
         {
-            if (slotTexts.Count > 3 && slotTexts[3] != null)
-                slotTexts[3].text = "4: " + farmingManager.selectedSeed.GetDisplayName();
+            string displayName = farmingManager.selectedSeed.GetDisplayName();
+            if (farmingManager.selectedSeed.traits.Count > 0)
+            {
+                // Make modded seeds purple
+                slotTexts[3].text = $"4: <color=#d966ff>{displayName}</color>";
+            }
+            else
+            {
+                if (slotTexts.Count > 3 && slotTexts[3] != null)
+                    slotTexts[3].text = "4: " + displayName;
+            }
         }
         else
         {
@@ -204,77 +212,5 @@ public class GameUI : MonoBehaviour
         // Slot 5 (6: Sickle)
         if (slotTexts.Count > 5 && slotTexts[5] != null)
             slotTexts[5].text = "6: Sickle";
-    }
-
-    void HandleTemporarySplicingInput()
-    {
-        if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.tabKey.wasPressedThisFrame)
-        {
-            ToggleSplicingPanel();
-        }
-
-        if (splicingPanel != null && splicingPanel.activeSelf)
-        {
-            var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb == null) return;
-
-            if (kb.rKey.wasPressedThisFrame) Splice("red");
-            if (kb.bKey.wasPressedThisFrame) Splice("blue");
-            if (kb.gKey.wasPressedThisFrame) Splice("green");
-        }
-    }
-
-    void ToggleSplicingPanel()
-    {
-        if (splicingPanel == null) CreateSplicingPanel();
-        splicingPanel.SetActive(!splicingPanel.activeSelf);
-        UpdateSplicingInfo();
-    }
-
-    void CreateSplicingPanel()
-    {
-        splicingPanel = new GameObject("SplicingPanel");
-        splicingPanel.transform.SetParent(transform, false);
-        RectTransform rt = splicingPanel.AddComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(400, 300);
-        rt.anchoredPosition = Vector2.zero;
-        splicingPanel.AddComponent<Image>().color = new Color(0, 0, 0, 0.8f);
-
-        GameObject infoObj = new GameObject("SplicingInfo");
-        infoObj.transform.SetParent(splicingPanel.transform, false);
-        splicingInfo = infoObj.AddComponent<TextMeshProUGUI>();
-        splicingInfo.fontSize = 20;
-        splicingInfo.alignment = TextAlignmentOptions.Center;
-        splicingInfo.rectTransform.sizeDelta = new Vector2(380, 280);
-    }
-
-    void UpdateSplicingInfo()
-    {
-        if (splicingInfo == null) return;
-        
-        if (farmingManager == null || farmingManager.selectedSeed == null)
-        {
-            splicingInfo.text = "Select a seed in hotbar first!\n(Tab to close)";
-            return;
-        }
-
-        int goldCost = GeneticsLabManager.Instance != null ? GeneticsLabManager.Instance.splicingCost : 100;
-        int dnaCost = GeneticsLabManager.Instance != null ? GeneticsLabManager.Instance.dnaCost : 1;
-
-        splicingInfo.text = $"Splicing: {farmingManager.selectedSeed.GetDisplayName()}\n" +
-                            $"<size=16>Cost: {goldCost} Gold + {dnaCost} DNA</size>\n\n" +
-                            $"Press <color=red>[R]</color> for Red DNA (Offense)\n" +
-                            $"Press <color=blue>[B]</color> for Blue DNA (Defense)\n" +
-                            $"Press <color=green>[G]</color> for Green DNA (Utility)\n\n" +
-                            $"(Tab to close)";
-    }
-
-    void Splice(string type)
-    {
-        if (farmingManager != null && farmingManager.selectedSeed != null && GeneticsLabManager.Instance != null)
-        {
-            GeneticsLabManager.Instance.Splice(farmingManager.selectedSeed, type);
-            UpdateSplicingInfo();
-        }
     }
 }
