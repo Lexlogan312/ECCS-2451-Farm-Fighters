@@ -66,6 +66,48 @@ public class GeneticsLabManager : MonoBehaviour
         }
     }
 
+    public bool SpliceSpecific(SeedItem baseSeed, string dnaType, string specificTrait)
+    {
+        PlayerStatsManager stats = PlayerStatsManager.Instance;
+        if (stats == null) return false;
+
+        if (stats.gold < splicingCost)
+        {
+            Debug.Log("❌ Not enough gold to splice!");
+            return false;
+        }
+
+        bool hasDNA = false;
+        if (dnaType.ToLower() == "red" && stats.redDNA >= dnaCost) hasDNA = true;
+        if (dnaType.ToLower() == "blue" && stats.blueDNA >= dnaCost) hasDNA = true;
+        if (dnaType.ToLower() == "green" && stats.greenDNA >= dnaCost) hasDNA = true;
+
+        if (!hasDNA)
+        {
+            Debug.Log($"❌ Not enough {dnaType} DNA!");
+            return false;
+        }
+
+        List<string> newTraits = new List<string>(baseSeed.traits);
+        
+        if (newTraits.Count < 2)
+        {
+            stats.gold -= splicingCost;
+            stats.AddDNA(dnaType, -dnaCost);
+
+            newTraits.Add(specificTrait);
+            InventoryManager.Instance.ConsumeSeed(baseSeed);
+            InventoryManager.Instance.AddSeed(baseSeed.cropName, newTraits, 1);
+            Debug.Log($"✨ Spliced {specificTrait} onto {baseSeed.cropName}!");
+            return true;
+        }
+        else
+        {
+            Debug.Log("❌ Seed already has max (2) traits!");
+            return false;
+        }
+    }
+
     string GetRandomTrait(string type)
     {
         string[] red = { "Fire", "Poison", "Multi-Shot", "Piercing" };

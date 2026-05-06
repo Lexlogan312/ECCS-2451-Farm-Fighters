@@ -9,7 +9,7 @@ public class CropInstance : MonoBehaviour
     public bool isModded = false;
     public List<string> traits = new List<string>();
 
-    private float growthTimer = 0f;
+    public float growthTimer = 0f;
     private SpriteSelectFrame spriteSelector;
     private PlantCombat combat;
     private SpriteRenderer spriteRenderer;

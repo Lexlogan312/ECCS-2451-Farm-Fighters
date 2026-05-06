@@ -6,13 +6,18 @@ using System.Linq;
 
 public class FarmingManager : MonoBehaviour
 {
+    public static FarmingManager Instance;
+    
     public enum ToolType { None, Shovel, Hoe, Bucket, Seeds, Move, Sickle }
     
     [Header("Current Selection")]
     public ToolType activeTool = ToolType.None;
     public SeedItem selectedSeed;
     public List<CropData> allCropAssets = new List<CropData>();
-    public CropSaveData heldCrop;
+    
+    [System.NonSerialized] public CropSaveData heldCrop;
+    [System.NonSerialized] public bool isHoldingCrop = false;
+    [System.NonSerialized] public Vector3 originalPickupPos;
     
     [Header("Tilemaps")]
     public Tilemap groundMap;
@@ -35,15 +40,35 @@ public class FarmingManager : MonoBehaviour
     
     private Camera cam;
 
-    void Start()
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+            transform.SetParent(null);
+            DontDestroyOnLoad(gameObject);
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+            OnSceneLoaded(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), UnityEngine.SceneManagement.LoadSceneMode.Single);
+        }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
+    }
+
+    private void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
     {
         cam = Camera.main;
-        if (!groundMap) groundMap = GameObject.Find("ground")?.GetComponent<Tilemap>();
-        if (!dirtMap) dirtMap = GameObject.Find("dirt")?.GetComponent<Tilemap>();
-        if (!soilMap) soilMap = GameObject.Find("tilled_soil")?.GetComponent<Tilemap>();
-        if (!waterMap) waterMap = GameObject.Find("water")?.GetComponent<Tilemap>();
-        if (!shrubsMap) shrubsMap = GameObject.Find("shrubs")?.GetComponent<Tilemap>();
+        groundMap = GameObject.Find("ground")?.GetComponent<Tilemap>();
+        dirtMap = GameObject.Find("dirt")?.GetComponent<Tilemap>();
+        soilMap = GameObject.Find("tilled_soil")?.GetComponent<Tilemap>();
+        waterMap = GameObject.Find("water")?.GetComponent<Tilemap>();
+        shrubsMap = GameObject.Find("shrubs")?.GetComponent<Tilemap>();
+    }
 
+    void Start()
+    {
         if (PlayerStatsManager.Instance == null)
         {
             new GameObject("PlayerStats").AddComponent<PlayerStatsManager>();
@@ -104,7 +129,18 @@ public class FarmingManager : MonoBehaviour
             }
         }
 
-        if (kb.digit5Key.wasPressedThisFrame) activeTool = ToolType.Move;
+        if (kb.digit5Key.wasPressedThisFrame)
+        {
+            if (activeTool == ToolType.Move && isHoldingCrop)
+            {
+                CancelMove();
+            }
+            else
+            {
+                activeTool = ToolType.Move;
+            }
+        }
+
         if (kb.digit6Key.wasPressedThisFrame) activeTool = ToolType.Sickle;
     }
 
@@ -135,11 +171,15 @@ public class FarmingManager : MonoBehaviour
 
     void HandleInteraction()
     {
+        if (cam == null) return;
+        
         Vector2 mousePosition = Mouse.current.position.ReadValue();
         Vector3 mouseWorldPos = cam.ScreenToWorldPoint(new Vector3(mousePosition.x, mousePosition.y, -cam.transform.position.z));
         mouseWorldPos.z = 0;
         
         Vector3Int cellPos = groundMap != null ? groundMap.WorldToCell(mouseWorldPos) : Vector3Int.zero;
+        Vector3 cellCenter = soilMap != null ? soilMap.GetCellCenterWorld(cellPos) : mouseWorldPos;
+        
         PlayerStatsManager stats = PlayerStatsManager.Instance;
 
         switch (activeTool)
@@ -209,53 +249,76 @@ public class FarmingManager : MonoBehaviour
 
             case ToolType.Move:
                 if (stats.currentEnergy < moveCost) break;
-                if (heldCrop == null)
+                if (!isHoldingCrop)
                 {
-                    Collider2D[] hits = Physics2D.OverlapCircleAll(mouseWorldPos, 0.5f);
-                    foreach (var hit in hits)
+                    CropInstance[] sceneCrops = Object.FindObjectsByType<CropInstance>(FindObjectsSortMode.None);
+                    float bestDist = 0.8f;
+                    CropInstance bestCrop = null;
+                    foreach (var ci in sceneCrops)
                     {
-                        CropInstance crop = hit.GetComponent<CropInstance>();
-                        if (crop != null)
+                        if (ci.data == null) continue;
+                        float d = Vector2.Distance((Vector2)mouseWorldPos, (Vector2)ci.transform.position);
+                        if (d < bestDist) { bestDist = d; bestCrop = ci; }
+                    }
+
+                    if (bestCrop != null)
+                    {
+                        originalPickupPos = bestCrop.transform.position;
+                        string resolvedName = !string.IsNullOrEmpty(bestCrop.data.cropName) ? bestCrop.data.cropName : bestCrop.data.name;
+                        heldCrop = new CropSaveData
                         {
-                            heldCrop = new CropSaveData
-                            {
-                                cropName = crop.data.cropName,
-                                currentStage = crop.currentStage,
-                                isWatered = crop.isWatered,
-                                traits = new List<string>(crop.traits)
-                            };
-                            Destroy(crop.gameObject);
-                            stats.UseEnergy(moveCost);
-                            Debug.Log("Picked up " + heldCrop.cropName);
-                            break;
-                        }
+                            cropName = resolvedName,
+                            currentStage = bestCrop.currentStage,
+                            growthTimer = bestCrop.growthTimer,
+                            isWatered = bestCrop.isWatered,
+                            traits = new List<string>(bestCrop.traits)
+                        };
+                        isHoldingCrop = true;
+                        Destroy(bestCrop.gameObject);
+                        stats.UseEnergy(moveCost);
+                        Debug.Log("Picked up " + heldCrop.cropName);
                     }
                 }
                 else
                 {
                     if (soilMap != null && soilMap.HasTile(cellPos))
                     {
-                        Vector3 worldPos = soilMap.GetCellCenterWorld(cellPos);
-                        if (Physics2D.OverlapPoint(worldPos) == null)
+                        Vector3 placePos = soilMap.GetCellCenterWorld(cellPos);
+                        bool occupied = false;
+                        foreach (var ci in Object.FindObjectsByType<CropInstance>(FindObjectsSortMode.None))
                         {
-                            CropData asset = allCropAssets.FirstOrDefault(c => c.cropName == heldCrop.cropName);
+                            if (Vector2.Distance(ci.transform.position, placePos) < 0.4f)
+                            {
+                                occupied = true;
+                                break;
+                            }
+                        }
+
+                        if (!occupied)
+                        {
+                            CropData asset = allCropAssets.FirstOrDefault(c => 
+                                (!string.IsNullOrEmpty(c.cropName) && c.cropName == heldCrop.cropName) || 
+                                c.name == heldCrop.cropName);
+
                             if (asset != null && asset.cropPrefab != null)
                             {
-                                GameObject newCrop = Instantiate(asset.cropPrefab, worldPos, Quaternion.identity);
-                                newCrop.name = asset.cropName;
+                                GameObject newCrop = Instantiate(asset.cropPrefab, placePos, Quaternion.identity);
+                                newCrop.name = asset.name;
                                 newCrop.tag = "Plant";
                                 
-                                CropInstance ci = newCrop.AddComponent<CropInstance>();
-                                ci.data = asset;
-                                ci.currentStage = heldCrop.currentStage;
-                                ci.isWatered = heldCrop.isWatered;
-                                ci.traits = new List<string>(heldCrop.traits);
-                                ci.isModded = ci.traits.Count > 0;
+                                CropInstance placed = newCrop.GetComponent<CropInstance>() ?? newCrop.AddComponent<CropInstance>();
+                                placed.data = asset;
+                                placed.currentStage = heldCrop.currentStage;
+                                placed.growthTimer = heldCrop.growthTimer;
+                                placed.isWatered = heldCrop.isWatered;
+                                placed.traits = new List<string>(heldCrop.traits);
+                                placed.isModded = placed.traits.Count > 0;
                                 
                                 if (newCrop.GetComponent<Collider2D>() == null)
                                 {
                                     CircleCollider2D col = newCrop.AddComponent<CircleCollider2D>();
                                     col.radius = 0.4f;
+                                    col.offset = Vector2.zero;
                                     col.isTrigger = true;
                                 }
                                 if (newCrop.GetComponent<PlantCombat>() == null)
@@ -265,8 +328,13 @@ public class FarmingManager : MonoBehaviour
                                 
                                 Debug.Log("Placed " + heldCrop.cropName);
                                 heldCrop = null;
+                                isHoldingCrop = false;
                                 stats.UseEnergy(moveCost);
                             }
+                        }
+                        else
+                        {
+                            Debug.Log("Tile occupied.");
                         }
                     }
                 }
@@ -282,18 +350,99 @@ public class FarmingManager : MonoBehaviour
         }
     }
 
+    void CancelMove()
+    {
+        if (isHoldingCrop && heldCrop != null)
+        {
+            CropData asset = allCropAssets.FirstOrDefault(c => 
+                (!string.IsNullOrEmpty(c.cropName) && c.cropName == heldCrop.cropName) || 
+                c.name == heldCrop.cropName);
+                
+            if (asset != null && asset.cropPrefab != null)
+            {
+                GameObject newCrop = Instantiate(asset.cropPrefab, originalPickupPos, Quaternion.identity);
+                newCrop.name = asset.name;
+                newCrop.tag = "Plant";
+                
+                CropInstance placed = newCrop.GetComponent<CropInstance>() ?? newCrop.AddComponent<CropInstance>();
+                placed.data = asset;
+                placed.currentStage = heldCrop.currentStage;
+                placed.growthTimer = heldCrop.growthTimer;
+                placed.isWatered = heldCrop.isWatered;
+                placed.traits = new List<string>(heldCrop.traits);
+                placed.isModded = placed.traits.Count > 0;
+                
+                if (newCrop.GetComponent<Collider2D>() == null)
+                {
+                    CircleCollider2D col = newCrop.AddComponent<CircleCollider2D>();
+                    col.radius = 0.4f;
+                    col.offset = Vector2.zero;
+                    col.isTrigger = true;
+                }
+                if (newCrop.GetComponent<PlantCombat>() == null)
+                {
+                    newCrop.AddComponent<PlantCombat>();
+                }
+                
+                Debug.Log("Canceled Move. Returned " + heldCrop.cropName);
+            }
+            heldCrop = null;
+            isHoldingCrop = false;
+        }
+    }
+
     bool WaterCropAt(Vector3 worldPos)
     {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(worldPos, 0.5f);
-        foreach (var hit in hits)
+        CropInstance[] sceneCrops = Object.FindObjectsByType<CropInstance>(FindObjectsSortMode.None);
+        float bestDist = 0.8f;
+        CropInstance bestCrop = null;
+        foreach (var ci in sceneCrops)
         {
-            CropInstance crop = hit.GetComponent<CropInstance>();
-            if (crop != null && !crop.isWatered)
+            if (ci.data == null) continue;
+            float d = Vector2.Distance(worldPos, ci.transform.position);
+            if (d < bestDist) { bestDist = d; bestCrop = ci; }
+        }
+
+        if (bestCrop != null && !bestCrop.isWatered)
+        {
+            bestCrop.Water();
+            PlayerStatsManager.Instance.bucketUses--;
+            return true;
+        }
+        return false;
+    }
+
+    bool HarvestCropAt(Vector3 worldPos)
+    {
+        CropInstance[] sceneCrops = Object.FindObjectsByType<CropInstance>(FindObjectsSortMode.None);
+        float bestDist = 0.8f;
+        CropInstance bestCrop = null;
+        foreach (var ci in sceneCrops)
+        {
+            if (ci.data == null) continue;
+            float d = Vector2.Distance(worldPos, ci.transform.position);
+            if (d < bestDist) { bestDist = d; bestCrop = ci; }
+        }
+
+        if (bestCrop != null && bestCrop.currentStage >= bestCrop.data.maxGrowthStages - 1)
+        {
+            PlayerStatsManager stats = PlayerStatsManager.Instance;
+            stats.AddGold(bestCrop.data.goldValue);
+            
+            if (Random.value <= 0.5f)
             {
-                crop.Water();
-                PlayerStatsManager.Instance.bucketUses--;
-                return true;
+                InventoryManager.Instance.AddSeed(bestCrop.data.cropName, bestCrop.traits, 1);
             }
+            
+            if (bestCrop.isModded && Random.value <= 0.3f)
+            {
+                string[] types = {"red", "blue", "green"};
+                stats.AddDNA(types[Random.Range(0,3)], 1);
+            }
+            
+            Destroy(bestCrop.gameObject);
+            Debug.Log("Harvested " + bestCrop.data.cropName);
+            return true;
         }
         return false;
     }
@@ -301,15 +450,25 @@ public class FarmingManager : MonoBehaviour
     bool PlantCropAt(Vector3Int cellPos)
     {
         Vector3 worldPos = soilMap.GetCellCenterWorld(cellPos);
-        if (Physics2D.OverlapPoint(worldPos) == null)
+        bool occupied = false;
+        foreach (var ci in Object.FindObjectsByType<CropInstance>(FindObjectsSortMode.None))
         {
-            CropData asset = allCropAssets.FirstOrDefault(c => c.cropName == selectedSeed.cropName);
+            if (Vector2.Distance(ci.transform.position, worldPos) < 0.4f)
+            { occupied = true; break; }
+        }
+
+        if (!occupied)
+        {
+            CropData asset = allCropAssets.FirstOrDefault(c => 
+                (!string.IsNullOrEmpty(c.cropName) && c.cropName == selectedSeed.cropName) || 
+                c.name == selectedSeed.cropName);
+
             if (asset != null && asset.cropPrefab != null)
             {
                 if (InventoryManager.Instance.ConsumeSeed(selectedSeed))
                 {
                     GameObject newCrop = Instantiate(asset.cropPrefab, worldPos, Quaternion.identity);
-                    newCrop.name = asset.cropName;
+                    newCrop.name = asset.name;
                     newCrop.tag = "Plant";
                     
                     CropInstance instance = newCrop.AddComponent<CropInstance>();
@@ -321,6 +480,7 @@ public class FarmingManager : MonoBehaviour
                     {
                         CircleCollider2D col = newCrop.AddComponent<CircleCollider2D>();
                         col.radius = 0.4f;
+                        col.offset = Vector2.zero; // Explicitly zero offset
                         col.isTrigger = true;
                     }
                     
@@ -338,38 +498,6 @@ public class FarmingManager : MonoBehaviour
                     }
                     return true;
                 }
-            }
-        }
-        return false;
-    }
-
-    bool HarvestCropAt(Vector3 worldPos)
-    {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(worldPos, 0.5f);
-        foreach (var hit in hits)
-        {
-            CropInstance crop = hit.GetComponent<CropInstance>();
-            if (crop != null && crop.currentStage >= crop.data.maxGrowthStages - 1)
-            {
-                PlayerStatsManager stats = PlayerStatsManager.Instance;
-                stats.AddGold(crop.data.goldValue);
-                
-                // 50% chance for seed
-                if (Random.value <= 0.5f)
-                {
-                    InventoryManager.Instance.AddSeed(crop.data.cropName, crop.traits, 1);
-                }
-                
-                // 30% chance for DNA (if modded)
-                if (crop.isModded && Random.value <= 0.3f)
-                {
-                    string[] types = {"red", "blue", "green"};
-                    stats.AddDNA(types[Random.Range(0,3)], 1);
-                }
-                
-                Destroy(crop.gameObject);
-                Debug.Log("Harvested " + crop.data.cropName);
-                return true;
             }
         }
         return false;
