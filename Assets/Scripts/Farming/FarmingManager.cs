@@ -82,6 +82,8 @@ public class FarmingManager : MonoBehaviour
         }
 
         RefreshCropList();
+        
+        AutoCycleSeed();
     }
 
     [ContextMenu("Refresh Crop List")]
