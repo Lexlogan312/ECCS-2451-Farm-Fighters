@@ -15,8 +15,20 @@ public class SceneTraveler : MonoBehaviour
 
     public void Travel()
     {
-        Debug.Log("Traveling to " + targetScene);
+        Debug.Log($"Travel Triggered: {gameObject.name} -> {targetScene}");
         
+        if (PlayerStatsManager.Instance != null)
+        {
+            // If leaving the Farm, remember exactly which trigger we used
+            if (SceneManager.GetActiveScene().name == "Farm")
+            {
+                PlayerStatsManager.Instance.lastFarmTriggerName = gameObject.name;
+                Debug.Log($"Saved return anchor: {gameObject.name}");
+            }
+            
+            PlayerStatsManager.Instance.lastSceneVisited = SceneManager.GetActiveScene().name;
+        }
+
         // Save current scene state if it's the farm
         if (SceneManager.GetActiveScene().name == "Farm" && FarmStateManager.Instance != null)
         {

@@ -20,6 +20,22 @@ public class PlayerMovement : MonoBehaviour
     private bool isAttacking = false;
     private float lastAttackTime = 0f;
     private string facing = "DOWN"; // UP, DOWN, LEFT, RIGHT
+
+    public string Facing 
+    { 
+        get { return facing; } 
+        set { facing = value; UpdateAnimation(false, false); } 
+    }
+
+    public void TeleportTo(Vector3 newPos, string newFacing)
+    {
+        transform.position = newPos;
+        if (rb != null) rb.position = newPos;
+        if (!string.IsNullOrEmpty(newFacing))
+        {
+            Facing = newFacing;
+        }
+    }
     
     // Sprite Caches
     private System.Collections.Generic.Dictionary<string, Sprite[]> idleSprites = new System.Collections.Generic.Dictionary<string, Sprite[]>();

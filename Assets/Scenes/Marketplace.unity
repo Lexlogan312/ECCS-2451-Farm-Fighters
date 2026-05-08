@@ -6051,7 +6051,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a236dea1144c184fa38b337fc7b6b68, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 4
+  baseSpeed: 4
+  runMultiplier: 1.8
+  runEnergyCost: 5
+  attackDamage: 25
+  attackRange: 1.2
+  attackCooldown: 0.5
+  attackEnergyCost: 5
 --- !u!212 &381796699
 SpriteRenderer:
   serializedVersion: 2
@@ -7551,7 +7557,6 @@ GameObject:
   - component: {fileID: 1275695110}
   - component: {fileID: 1275695115}
   - component: {fileID: 1275695114}
-  - component: {fileID: 1275695113}
   - component: {fileID: 1275695112}
   - component: {fileID: 1275695111}
   m_Layer: 0
@@ -7635,18 +7640,6 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!114 &1275695113
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1275695109}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6a160d838ff8b4b4693ac20007e008c7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!81 &1275695114
 AudioListener:
   m_ObjectHideFlags: 0

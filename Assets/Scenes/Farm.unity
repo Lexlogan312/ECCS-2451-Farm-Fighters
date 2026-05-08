@@ -228,6 +228,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &4888244
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -531,6 +532,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &25563415
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -841,12 +843,6 @@ MonoBehaviour:
     cropName: 
     traits: []
   allCropAssets: []
-  heldCrop:
-    position: {x: 0, y: 0, z: 0}
-    cropName: 
-    currentStage: 0
-    isWatered: 0
-    traits: []
   groundMap: {fileID: 1964791631}
   dirtMap: {fileID: 1237150604}
   soilMap: {fileID: 1975063432}
@@ -1453,6 +1449,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &79471350
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1886,6 +1883,14 @@ MonoBehaviour:
     tiles: []
     activeCrops: []
     activeEnemies: []
+    heldCrop:
+      position: {x: 0, y: 0, z: 0}
+      cropName: 
+      currentStage: 0
+      growthTimer: 0
+      isWatered: 0
+      traits: []
+    isHoldingCrop: 0
     waveNumber: 0
     spawningActive: 0
   hasValidSaveData: 0
@@ -2053,6 +2058,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &109886158
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2756,6 +2762,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &147321897
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3118,6 +3125,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &160034866
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3390,6 +3398,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &178830437
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8447,6 +8456,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &195866318
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9467,6 +9477,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &272389320
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9649,6 +9660,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &274102621
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9921,6 +9933,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &281785279
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10306,6 +10319,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &305827849
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10488,6 +10502,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &314588944
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10670,6 +10685,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &321582065
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10852,6 +10868,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &325355558
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11034,6 +11051,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &338405300
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11644,6 +11662,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &358478144
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15929,6 +15948,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &416010332
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16291,6 +16311,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &420221249
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16684,6 +16705,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &440966812
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16866,6 +16888,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &442694030
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17048,6 +17071,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &444897151
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17312,6 +17336,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &460028889
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17771,6 +17796,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &496873370
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18344,6 +18370,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &538118918
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18706,6 +18733,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &601120997
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19106,6 +19134,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &627700601
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19513,6 +19542,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &657665259
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19875,6 +19905,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &668133662
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20316,6 +20347,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &686260067
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20498,6 +20530,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &687420727
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21684,6 +21717,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &813675589
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21995,6 +22029,7 @@ GameObject:
   - component: {fileID: 825948798}
   - component: {fileID: 825948800}
   - component: {fileID: 825948799}
+  - component: {fileID: 825948801}
   m_Layer: 0
   m_Name: DNA Workshop Trigger
   m_TagString: Untagged
@@ -22076,6 +22111,19 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.5156331, y: 1.4496975}
   m_EdgeRadius: 0
+--- !u!114 &825948801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 825948797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fffb3b5872adc4c9da5ceecd6c6a8100, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneTraveler
+  targetScene: DNAWorkshop
 --- !u!1 &834353541
 GameObject:
   m_ObjectHideFlags: 0
@@ -22185,6 +22233,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &834353546
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22925,6 +22974,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &914818603
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23467,6 +23517,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &929831690
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -25594,6 +25645,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &979786061
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26031,6 +26083,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1003164677
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26213,6 +26266,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1027103732
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26631,6 +26685,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1045136631
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26813,6 +26868,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1052688142
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27085,6 +27141,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1057982999
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28784,6 +28841,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1177063898
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29236,6 +29294,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1185701871
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29418,6 +29477,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1196181820
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32445,6 +32505,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1255719753
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33531,6 +33592,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1342227149
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33852,6 +33914,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1355396834
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -34401,6 +34464,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1381908270
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35246,6 +35310,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1429194740
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35428,6 +35493,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1432356181
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35692,6 +35758,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1441365090
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35874,6 +35941,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1454055501
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36056,6 +36124,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1456474102
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36333,6 +36402,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1468097482
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36822,6 +36892,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1483264397
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37501,6 +37572,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1529577886
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37683,6 +37755,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1534643563
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38409,6 +38482,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1590416638
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39166,6 +39240,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1624717609
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39438,6 +39513,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1644147839
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39651,6 +39727,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1653992323
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40103,6 +40180,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1672620696
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40506,6 +40584,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1691582416
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40688,6 +40767,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1692950613
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -41187,6 +41267,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1750157856
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -41369,6 +41450,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1756970004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -41731,6 +41813,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1787333036
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42358,6 +42441,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1833675123
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42900,6 +42984,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &1858133826
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -69734,6 +69819,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &2020303488
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -69916,6 +70002,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &2040004624
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -70098,6 +70185,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &2046185828
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -70362,6 +70450,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &2058658353
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71083,6 +71172,7 @@ MonoBehaviour:
   isWatered: 0
   isModded: 0
   traits: []
+  growthTimer: 0
 --- !u!114 &2135756967
 MonoBehaviour:
   m_ObjectHideFlags: 0
