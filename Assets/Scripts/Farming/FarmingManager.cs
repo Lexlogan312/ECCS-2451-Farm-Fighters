@@ -399,7 +399,7 @@ public class FarmingManager : MonoBehaviour
     bool WaterCropAt(Vector3 pos)
     {
         CropInstance bestCrop = GetClosestCrop(pos);
-        if (bestCrop != null && !bestCrop.isWatered)
+        if (bestCrop != null && !bestCrop.isWatered && bestCrop.currentStage < bestCrop.data.maxGrowthStages - 1)
         {
             bestCrop.Water();
             PlayerStatsManager.Instance.bucketUses--;
