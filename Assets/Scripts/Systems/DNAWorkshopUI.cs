@@ -49,13 +49,13 @@ public class DNAWorkshopUI : MonoBehaviour
         titleText = titleObj.AddComponent<TextMeshProUGUI>();
         titleText.fontSize = 30;
         titleText.alignment = TextAlignmentOptions.Center;
-        titleText.rectTransform.anchoredPosition = new Vector2(0, 160);
+        titleText.rectTransform.anchoredPosition = new Vector2(0, 180);
         titleText.rectTransform.sizeDelta = new Vector2(380, 50);
 
         GameObject containerObj = new GameObject("ButtonsContainer");
         containerObj.transform.SetParent(menuPanel.transform, false);
         RectTransform cRt = containerObj.AddComponent<RectTransform>();
-        cRt.anchoredPosition = new Vector2(0, -45);
+        cRt.anchoredPosition = new Vector2(0, -35);
         cRt.sizeDelta = new Vector2(450, 300);
         VerticalLayoutGroup vlg = containerObj.AddComponent<VerticalLayoutGroup>();
         vlg.spacing = 60;
@@ -71,7 +71,7 @@ public class DNAWorkshopUI : MonoBehaviour
         closeBtnObj.transform.SetParent(menuPanel.transform, false);
         RectTransform closeRt = closeBtnObj.AddComponent<RectTransform>();
         closeRt.sizeDelta = new Vector2(100, 40);
-        closeRt.anchoredPosition = new Vector2(0, -160); 
+        closeRt.anchoredPosition = new Vector2(0, -185); 
         Image closeImg = closeBtnObj.AddComponent<Image>();
         closeImg.color = Color.gray;
         Button closeBtn = closeBtnObj.AddComponent<Button>();

@@ -21,6 +21,10 @@ public class PlayerStatsManager : MonoBehaviour
     public int bucketUses = 0;
     public int maxBucketUses = 10;
  
+    [Header("Position Tracking")]
+    public string lastSceneVisited = "";
+    public string lastFarmTriggerName = "";
+    public string lastFacing = "DOWN";
     
     private void Awake()
     {

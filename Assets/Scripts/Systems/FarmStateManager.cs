@@ -134,7 +134,43 @@ public class FarmStateManager : MonoBehaviour
     {
         if (scene.name == "Farm" && hasValidSaveData)
         {
+            RestorePlayerPosition();
             StartCoroutine(RestoreRoutine());
+        }
+    }
+
+    void RestorePlayerPosition()
+    {
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player == null || PlayerStatsManager.Instance == null) return;
+
+        string triggerName = PlayerStatsManager.Instance.lastFarmTriggerName;
+        if (string.IsNullOrEmpty(triggerName)) return;
+
+        Debug.Log($"Attempting to restore player at anchor: '{triggerName}'");
+        
+        // Find the trigger by its specific name
+        GameObject anchor = GameObject.Find(triggerName);
+
+        if (anchor != null)
+        {
+            // Spawn .5 units below the trigger, facing down
+            Vector3 spawnPos = anchor.transform.position + Vector3.down * 0.5f;
+            Debug.Log($"Restoring player to anchor {anchor.name} at {spawnPos}");
+            
+            PlayerMovement pm = player.GetComponent<PlayerMovement>();
+            if (pm != null)
+            {
+                pm.TeleportTo(spawnPos, "DOWN");
+            }
+            else
+            {
+                player.transform.position = spawnPos;
+            }
+        }
+        else
+        {
+            Debug.LogWarning($"Could not find the return anchor object named '{triggerName}' in the Farm scene!");
         }
     }
 
