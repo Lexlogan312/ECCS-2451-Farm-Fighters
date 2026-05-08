@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Linq;
+using TMPro;
 
 public class CropInstance : MonoBehaviour
 {
@@ -16,6 +18,8 @@ public class CropInstance : MonoBehaviour
 
     private GameObject waterIndicator;
     private GameObject maxGrowthIndicator;
+    private TextMeshPro hoverTooltip;
+    private bool isHovered = false;
 
     void Start()
     {
@@ -42,8 +46,9 @@ public class CropInstance : MonoBehaviour
             {
                 case "fire": gameObject.AddComponent<FireTrait>(); break;
                 case "poison": gameObject.AddComponent<PoisonTrait>(); break;
-                case "multi-shot": gameObject.AddComponent<MultiShotTrait>(); break;
+                case "attack speed": gameObject.AddComponent<AttackSpeedTrait>(); break;
                 case "piercing": gameObject.AddComponent<PiercingTrait>(); break;
+                case "multi-shot": gameObject.AddComponent<MultiShotTrait>(); break;
                 case "armor": gameObject.AddComponent<ArmorTrait>(); break;
                 case "thorns": gameObject.AddComponent<ThornsTrait>(); break;
                 case "regen": gameObject.AddComponent<RegenTrait>(); break;
@@ -57,6 +62,8 @@ public class CropInstance : MonoBehaviour
         
         var appliedTraits = GetComponents<PlantTrait>();
         foreach (var t in appliedTraits) t.ApplyEffect();
+        
+        if (combat != null) combat.RefreshTraits();
     }
 
     void CreateIndicators()
@@ -65,8 +72,8 @@ public class CropInstance : MonoBehaviour
         Destroy(waterIndicator.GetComponent<MeshCollider>());
         waterIndicator.name = "WaterIndicator";
         waterIndicator.transform.SetParent(transform);
-        waterIndicator.transform.localPosition = new Vector3(0, 0.5f, -0.1f);
-        waterIndicator.transform.localScale = new Vector3(0.2f, 0.2f, 1f);
+        waterIndicator.transform.localPosition = new Vector3(-0.2f, 0.7f, -0.1f);
+        waterIndicator.transform.localScale = new Vector3(0.15f, 0.15f, 1f);
         waterIndicator.GetComponent<Renderer>().material.color = Color.blue;
         waterIndicator.SetActive(false);
 
@@ -74,14 +81,42 @@ public class CropInstance : MonoBehaviour
         Destroy(maxGrowthIndicator.GetComponent<MeshCollider>());
         maxGrowthIndicator.name = "MaxGrowthIndicator";
         maxGrowthIndicator.transform.SetParent(transform);
-        maxGrowthIndicator.transform.localPosition = new Vector3(0, 0.7f, -0.1f);
+        maxGrowthIndicator.transform.localPosition = new Vector3(0.2f, 0.7f, -0.1f);
         maxGrowthIndicator.transform.localScale = new Vector3(0.15f, 0.15f, 1f);
         maxGrowthIndicator.GetComponent<Renderer>().material.color = Color.yellow;
         maxGrowthIndicator.SetActive(false);
+
+        // Hover Tooltip
+        GameObject toolTipObj = new GameObject("HoverTooltip");
+        toolTipObj.transform.SetParent(transform);
+        toolTipObj.transform.localPosition = new Vector3(0, 1.2f, -0.2f);
+        hoverTooltip = toolTipObj.AddComponent<TextMeshPro>();
+        hoverTooltip.fontSize = 5;
+        hoverTooltip.alignment = TextAlignmentOptions.Center;
+        hoverTooltip.sortingOrder = 20;
+        
+        UpdateTooltipText();
+        hoverTooltip.gameObject.SetActive(false);
+    }
+
+    void UpdateTooltipText()
+    {
+        if (hoverTooltip == null) return;
+        if (traits.Count == 0)
+        {
+            hoverTooltip.text = "";
+        }
+        else
+        {
+            string traitList = string.Join("\n", traits.Select(t => $"{t}"));
+            hoverTooltip.text = $"<mark=#000000AA padding=\"20, 20, 5, 5\"><color=#e0a3ff>{traitList}</color></mark>";
+        }
     }
 
     void Update()
     {
+        HandleHover();
+
         if (data == null) return;
 
         if (currentStage < data.maxGrowthStages - 1)
@@ -96,6 +131,33 @@ public class CropInstance : MonoBehaviour
                     Grow();
                 }
             }
+        }
+    }
+
+    void HandleHover()
+    {
+        if (UnityEngine.InputSystem.Mouse.current == null) return;
+        
+        Camera cam = Camera.main;
+        if (cam == null) return;
+
+        Vector2 mousePos = UnityEngine.InputSystem.Mouse.current.position.ReadValue();
+        Vector3 worldPos = cam.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, -cam.transform.position.z));
+        worldPos.z = 0;
+
+        float dist = Vector2.Distance(transform.position, worldPos);
+        bool hovering = dist < 0.6f;
+
+        if (hovering && !isHovered)
+        {
+            isHovered = true;
+            hoverTooltip.gameObject.SetActive(true);
+            UpdateTooltipText();
+        }
+        else if (!hovering && isHovered)
+        {
+            isHovered = false;
+            hoverTooltip.gameObject.SetActive(false);
         }
     }
 
@@ -124,13 +186,41 @@ public class CropInstance : MonoBehaviour
 
     void TrySpread()
     {
-        // 10% chance to plant adjacent
         if (Random.value <= 0.1f)
         {
-            // Simple logic: FarmingManager would handle this, 
-            // but we'll just log it for now as a "Trait Triggered"
-            Debug.Log($"{gameObject.name} Spread Trait triggered!");
+            FarmingManager fm = FarmingManager.Instance;
+            if (fm != null)
+            {
+                // Find adjacent tilled soil that is empty
+                Vector3Int myCell = fm.groundMap.WorldToCell(transform.position);
+                Vector3Int[] neighbors = {
+                    myCell + Vector3Int.up, myCell + Vector3Int.down,
+                    myCell + Vector3Int.left, myCell + Vector3Int.right
+                };
+
+                foreach (var n in neighbors)
+                {
+                    if (fm.soilMap.HasTile(n) && !IsOccupied(n))
+                    {
+                        // Plant same crop with same traits
+                        SeedItem clone = new SeedItem(data.cropName, traits);
+                        fm.ForcePlant(n, clone);
+                        Debug.Log($"{gameObject.name} Spread to {n}!");
+                        break;
+                    }
+                }
+            }
         }
+    }
+
+    bool IsOccupied(Vector3Int cell)
+    {
+        Vector3 pos = FarmingManager.Instance.soilMap.GetCellCenterWorld(cell);
+        CropInstance[] crops = Object.FindObjectsByType<CropInstance>(FindObjectsSortMode.None);
+        foreach(var c in crops) {
+            if (Vector2.Distance(c.transform.position, pos) < 0.1f) return true;
+        }
+        return false;
     }
 
     public void Water()

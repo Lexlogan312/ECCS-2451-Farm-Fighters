@@ -129,7 +129,8 @@ public class GameUI : MonoBehaviour
                 EnemySpawner spawner = Object.FindFirstObjectByType<EnemySpawner>();
                 if (spawner != null)
                 {
-                    infoText.text = $"DEFEND YOUR FARM!\nWave {spawner.CurrentWave}/{spawner.TotalWaves}";
+                    string progressBar = spawner.GetWaveProgressBar();
+                    infoText.text = $"DEFEND YOUR FARM!\nWave {spawner.CurrentWave}/{spawner.TotalWaves}\n<size=16>{progressBar}</size>";
                 }
                 else
                 {

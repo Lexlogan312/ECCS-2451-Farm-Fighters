@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class PlantCombat : MonoBehaviour
 {
@@ -14,11 +15,37 @@ public class PlantCombat : MonoBehaviour
     
     private float lastAttackTime;
     private PlantTrait[] traits;
-    
+
+    // Trait Caches
+    private bool hasMultiShot;
+    private bool hasPiercing;
+    private bool hasFire;
+    private bool hasPoison;
+    private ShieldTrait shieldTrait;
+
     void Start()
     {
         currentHealth = maxHealth;
+        RefreshTraits();
+    }
+
+    public void RefreshTraits()
+    {
         traits = GetComponents<PlantTrait>();
+        hasMultiShot = false;
+        hasPiercing = false;
+        hasFire = false;
+        hasPoison = false;
+        shieldTrait = null;
+
+        foreach (var t in traits)
+        {
+            if (t is MultiShotTrait) hasMultiShot = true;
+            if (t is PiercingTrait) hasPiercing = true;
+            if (t is FireTrait) hasFire = true;
+            if (t is PoisonTrait) hasPoison = true;
+            if (t is ShieldTrait) shieldTrait = (ShieldTrait)t;
+        }
     }
     
     void Update()
@@ -27,56 +54,108 @@ public class PlantCombat : MonoBehaviour
         
         if (Time.time >= lastAttackTime + attackSpeed)
         {
-            AttackNearestEnemy();
+            AttackEnemies();
         }
     }
     
-    void AttackNearestEnemy()
+    void AttackEnemies()
     {
         GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
-        GameObject nearest = null;
-        float nearestDist = attackRange;
-        
-        foreach (GameObject enemy in enemies)
+        List<EnemyHealth> targets = new List<EnemyHealth>();
+
+        if (hasPiercing)
         {
-            float dist = Vector3.Distance(transform.position, enemy.transform.position);
-            if (dist < nearestDist)
+            // Hit ALL enemies in range
+            foreach (var e in enemies)
             {
-                nearestDist = dist;
-                nearest = enemy;
+                if (Vector3.Distance(transform.position, e.transform.position) <= attackRange)
+                {
+                    var eh = e.GetComponent<EnemyHealth>();
+                    if (eh != null) targets.Add(eh);
+                }
             }
         }
-        
-        if (nearest != null)
+        else if (hasMultiShot)
         {
-            EnemyHealth enemyHealth = nearest.GetComponent<EnemyHealth>();
-            if (enemyHealth != null)
+            // Hit nearest 2 enemies
+            var sortedEnemies = GetSortedEnemies(enemies);
+            for (int i = 0; i < Mathf.Min(2, sortedEnemies.Count); i++)
             {
-                enemyHealth.TakeDamage(damage);
-                lastAttackTime = Time.time;
-                
-                // Trait Hook
-                foreach(var trait in traits) trait.OnAttack();
-                
-                // Visual feedback
-                Debug.Log(gameObject.name + " attacked for " + damage + " damage!");
-                CreateAttackEffect(nearest.transform.position);
+                targets.Add(sortedEnemies[i]);
             }
         }
+        else
+        {
+            // Hit nearest 1 enemy
+            var sortedEnemies = GetSortedEnemies(enemies);
+            if (sortedEnemies.Count > 0) targets.Add(sortedEnemies[0]);
+        }
+
+        if (targets.Count > 0)
+        {
+            foreach (var target in targets)
+            {
+                ApplyDamage(target);
+            }
+            lastAttackTime = Time.time;
+            foreach(var trait in traits) trait.OnAttack();
+        }
+    }
+
+    List<EnemyHealth> GetSortedEnemies(GameObject[] enemyObjs)
+    {
+        List<EnemyHealth> list = new List<EnemyHealth>();
+        foreach (var e in enemyObjs)
+        {
+            float dist = Vector3.Distance(transform.position, e.transform.position);
+            if (dist <= attackRange)
+            {
+                var eh = e.GetComponent<EnemyHealth>();
+                if (eh != null) list.Add(eh);
+            }
+        }
+        list.Sort((a, b) => Vector3.Distance(transform.position, a.transform.position).CompareTo(Vector3.Distance(transform.position, b.transform.position)));
+        return list;
+    }
+
+    void ApplyDamage(EnemyHealth enemy)
+    {
+        enemy.TakeDamage(damage);
+        
+        if (hasFire) enemy.ApplyStatus("burn", 3f, damage * 0.2f);
+        if (hasPoison) enemy.ApplyStatus("poison", 5f, 2f);
+
+        CreateAttackEffect(enemy.transform.position);
     }
     
     public void TakeDamage(float dmg)
     {
-        currentHealth -= dmg;
-        Debug.Log(gameObject.name + " took " + dmg + " damage. HP: " + currentHealth);
-        
-        // Trait Hook
-        foreach(var trait in traits) trait.OnTakeDamage(dmg);
+        float actualDamage = dmg;
 
-        if (currentHealth <= 0)
+        // Shield Logic
+        if (shieldTrait != null && shieldTrait.isShieldActive)
         {
-            Die();
+            float absorb = Mathf.Min(actualDamage, shieldTrait.shieldAmount);
+            shieldTrait.shieldAmount -= absorb;
+            actualDamage -= absorb;
+            
+            if (shieldTrait.shieldAmount <= 0)
+            {
+                shieldTrait.isShieldActive = false;
+                Debug.Log($"{gameObject.name} Shield broken!");
+            }
+            else
+            {
+                Debug.Log($"{gameObject.name} Shield absorbed {absorb} damage. Remaining: {shieldTrait.shieldAmount}");
+            }
         }
+
+        currentHealth -= actualDamage;
+        Debug.Log(gameObject.name + " took " + actualDamage + " damage. HP: " + currentHealth);
+        
+        foreach(var trait in traits) trait.OnTakeDamage(actualDamage);
+
+        if (currentHealth <= 0) Die();
     }
     
     void Die()
@@ -87,18 +166,13 @@ public class PlantCombat : MonoBehaviour
     
     void CreateAttackEffect(Vector3 position)
     {
-        for (int i = 0; i < 3; i++)
-        {
-            GameObject effect = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            effect.transform.position = position + Random.insideUnitSphere * 0.3f;
-            effect.transform.localScale = Vector3.one * Random.Range(0.2f, 0.4f);
-            
-            Renderer rend = effect.GetComponent<Renderer>();
-            rend.material.color = new Color(1f, Random.Range(0.5f, 1f), 0f); // Orange/yellow
-            
-            Destroy(effect.GetComponent<Collider>());
-            Destroy(effect, 0.3f);
-        }
+        GameObject effect = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        effect.transform.position = position;
+        effect.transform.localScale = Vector3.one * 0.3f;
+        var rend = effect.GetComponent<Renderer>();
+        rend.material.color = hasFire ? Color.red : (hasPoison ? Color.green : Color.yellow);
+        Destroy(effect.GetComponent<Collider>());
+        Destroy(effect, 0.2f);
     }
 
     public void ShowUpgradeEffect()
