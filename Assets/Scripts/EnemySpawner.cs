@@ -13,10 +13,29 @@ public class EnemySpawner : MonoBehaviour
     private float nextWaveTime;
     private bool spawningActive = false;
     private int waveNumber = 0;
+    private int lastSpawnedCount = 0;
     
     public int CurrentWave => waveNumber;
     public int TotalWaves => totalWavesPerNight;
     public bool IsSpawningActive => spawningActive;
+
+    public string GetWaveProgressBar()
+    {
+        if (!spawningActive || lastSpawnedCount == 0) return "[==========]";
+        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
+        int enemiesLeft = enemies.Length;
+        float progress = 1f - ((float)enemiesLeft / lastSpawnedCount);
+        progress = Mathf.Clamp01(progress);
+        
+        int filled = Mathf.RoundToInt(progress * 10);
+        string bar = "[";
+        for (int i = 0; i < 10; i++)
+        {
+            bar += (i < filled) ? "■" : "-";
+        }
+        bar += "]";
+        return bar;
+    }
 
     public void RestoreWaveState(int waveNum, bool isActive)
     {
@@ -77,7 +96,10 @@ public class EnemySpawner : MonoBehaviour
         
         TimeManager tm = Object.FindFirstObjectByType<TimeManager>();
         int difficultyMultiplier = tm != null ? tm.currentDay : 1;
-        int scaledEnemies = enemiesPerWave + (difficultyMultiplier - 1);
+        
+        // Dynamic Scaling: More enemies per wave, more enemies as days pass
+        int scaledEnemies = enemiesPerWave + (difficultyMultiplier * 2) + waveNumber;
+        lastSpawnedCount = scaledEnemies;
         
         Debug.Log("⚔️ WAVE " + waveNumber + "/" + totalWavesPerNight + " - Spawning " + scaledEnemies + " enemies!");
         
@@ -92,8 +114,16 @@ public class EnemySpawner : MonoBehaviour
                 EnemyHealth health = enemy.GetComponent<EnemyHealth>();
                 if (health != null)
                 {
-                    health.maxHealth *= (1 + (difficultyMultiplier - 1) * 0.1f);
+                    // Dynamic Scaling: More health and damage per day and per wave
+                    float healthMultiplier = 1f + (difficultyMultiplier * 0.15f) + (waveNumber * 0.05f);
+                    float damageMultiplier = 1f + (difficultyMultiplier * 0.1f) + (waveNumber * 0.05f);
+                    
+                    health.maxHealth *= healthMultiplier;
                     health.currentHealth = health.maxHealth;
+                    health.damage *= damageMultiplier;
+                    
+                    // Slightly increase speed
+                    health.moveSpeed *= 1f + (difficultyMultiplier * 0.05f);
                 }
                 
                 enemy.tag = "Enemy";

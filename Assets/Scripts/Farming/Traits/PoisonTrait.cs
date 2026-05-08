@@ -16,8 +16,6 @@ public class PoisonTrait : PlantTrait
 
     public override void OnAttack()
     {
-        // For simplicity, we'll assume there's a target being handled by PlantCombat
-        // We'll let the EnemyHealth handle the DoT logic if possible, 
-        // or just apply it here if we can find the target.
+        // This is a hook. The actual application is handled in PlantCombat.ApplyDamage
     }
 }

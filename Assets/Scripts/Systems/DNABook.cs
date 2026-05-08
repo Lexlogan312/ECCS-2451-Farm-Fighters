@@ -25,7 +25,7 @@ public class DNABook : MonoBehaviour
         {
             textObj = new GameObject("HoverText");
             textObj.transform.SetParent(transform);
-            textObj.transform.localPosition = new Vector3(0, 1.2f, 0);
+            textObj.transform.localPosition = new Vector3(0, 0.85f, 0);
             hoverText = textObj.AddComponent<TextMeshPro>();
             hoverText.fontSize = 4;
             hoverText.alignment = TextAlignmentOptions.Center;

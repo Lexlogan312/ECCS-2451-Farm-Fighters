@@ -14,13 +14,15 @@ public class DNAWorkshopUI : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
-    }
-
-    void Start()
-    {
-        CreateMenuUI();
+        if (Instance == null)
+        {
+            Instance = this;
+            CreateMenuUI(); 
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
     void CreateMenuUI()
@@ -38,14 +40,14 @@ public class DNAWorkshopUI : MonoBehaviour
         menuPanel = new GameObject("DNAWorkshopMenu");
         menuPanel.transform.SetParent(canvas.transform, false);
         RectTransform rt = menuPanel.AddComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(400, 400);
+        rt.sizeDelta = new Vector2(450, 450);
         rt.anchoredPosition = Vector2.zero;
         menuPanel.AddComponent<Image>().color = new Color(0.1f, 0.1f, 0.1f, 0.95f);
 
         GameObject titleObj = new GameObject("MenuTitle");
         titleObj.transform.SetParent(menuPanel.transform, false);
         titleText = titleObj.AddComponent<TextMeshProUGUI>();
-        titleText.fontSize = 24;
+        titleText.fontSize = 30;
         titleText.alignment = TextAlignmentOptions.Center;
         titleText.rectTransform.anchoredPosition = new Vector2(0, 160);
         titleText.rectTransform.sizeDelta = new Vector2(380, 50);
@@ -53,10 +55,10 @@ public class DNAWorkshopUI : MonoBehaviour
         GameObject containerObj = new GameObject("ButtonsContainer");
         containerObj.transform.SetParent(menuPanel.transform, false);
         RectTransform cRt = containerObj.AddComponent<RectTransform>();
-        cRt.anchoredPosition = new Vector2(0, -20);
-        cRt.sizeDelta = new Vector2(380, 300);
+        cRt.anchoredPosition = new Vector2(0, -45);
+        cRt.sizeDelta = new Vector2(450, 300);
         VerticalLayoutGroup vlg = containerObj.AddComponent<VerticalLayoutGroup>();
-        vlg.spacing = 15;
+        vlg.spacing = 60;
         vlg.childAlignment = TextAnchor.UpperCenter;
         vlg.childControlHeight = true;
         vlg.childControlWidth = true;
@@ -69,7 +71,7 @@ public class DNAWorkshopUI : MonoBehaviour
         closeBtnObj.transform.SetParent(menuPanel.transform, false);
         RectTransform closeRt = closeBtnObj.AddComponent<RectTransform>();
         closeRt.sizeDelta = new Vector2(100, 40);
-        closeRt.anchoredPosition = new Vector2(0, -160);
+        closeRt.anchoredPosition = new Vector2(0, -160); 
         Image closeImg = closeBtnObj.AddComponent<Image>();
         closeImg.color = Color.gray;
         Button closeBtn = closeBtnObj.AddComponent<Button>();
@@ -90,6 +92,8 @@ public class DNAWorkshopUI : MonoBehaviour
     {
         currentDnaType = dnaType.ToLower();
         
+        if (menuPanel == null) CreateMenuUI();
+
         // Clear old buttons
         foreach (Transform child in buttonsContainer)
         {
@@ -100,7 +104,7 @@ public class DNAWorkshopUI : MonoBehaviour
         if (currentDnaType == "red")
         {
             titleText.text = "<color=red>Offensive Traits</color>";
-            traits = new string[] { "Fire", "Poison", "Multi-Shot", "Piercing" };
+            traits = new string[] { "Fire", "Poison", "Attack Speed", "Piercing", "Multi-Shot" };
         }
         else if (currentDnaType == "blue")
         {
@@ -129,7 +133,7 @@ public class DNAWorkshopUI : MonoBehaviour
         GameObject btnObj = new GameObject($"Btn_{traitName}");
         btnObj.transform.SetParent(buttonsContainer, false);
         RectTransform rt = btnObj.AddComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(300, 50);
+        rt.sizeDelta = new Vector2(450, 50);
         Image img = btnObj.AddComponent<Image>();
         img.color = new Color(0.2f, 0.2f, 0.2f);
         
@@ -139,10 +143,10 @@ public class DNAWorkshopUI : MonoBehaviour
         GameObject textObj = new GameObject("Text");
         textObj.transform.SetParent(btnObj.transform, false);
         TextMeshProUGUI tmp = textObj.AddComponent<TextMeshProUGUI>();
-        tmp.text = $"{traitName} <size=14>(Cost: {goldCost}G + {dnaCost} DNA)</size>";
+        tmp.text = $"{traitName} <size=20>({goldCost}G + {dnaCost} DNA)</size>";
         tmp.color = Color.white;
         tmp.alignment = TextAlignmentOptions.Center;
-        tmp.rectTransform.sizeDelta = new Vector2(300, 50);
+        tmp.rectTransform.sizeDelta = new Vector2(450, 50);
     }
 
     void OnTraitSelected(string traitName)
