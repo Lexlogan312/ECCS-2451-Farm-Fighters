@@ -91,6 +91,11 @@ public class InventoryManager : MonoBehaviour
         }
         
         Debug.Log($"Added {count} {newItem.GetDisplayName()} to inventory.");
+
+        if (FarmingManager.Instance != null)
+        {
+            FarmingManager.Instance.AutoCycleSeed();
+        }
     }
 
     public bool HasSeed(SeedItem item)

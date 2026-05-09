@@ -399,7 +399,7 @@ public class FarmingManager : MonoBehaviour
     bool WaterCropAt(Vector3 pos)
     {
         CropInstance bestCrop = GetClosestCrop(pos);
-        if (bestCrop != null && !bestCrop.isWatered)
+        if (bestCrop != null && !bestCrop.isWatered && bestCrop.currentStage < bestCrop.data.maxGrowthStages - 1)
         {
             bestCrop.Water();
             PlayerStatsManager.Instance.bucketUses--;
@@ -426,9 +426,19 @@ public class FarmingManager : MonoBehaviour
 
             stats.AddGold(bestCrop.data.goldValue);
             
-            if (Random.value <= 0.5f)
+            float rand = Random.value;
+            int seedsToGive = 0;
+            if (rand <= 0.1f) {
+                seedsToGive = 0; // 10% chance for 0 seeds
+            } else if (rand <= 0.8f) {
+                seedsToGive = 1; // 70% chance for 1 seed
+            } else {
+                seedsToGive = 2; // 20% chance for 2 seeds
+            }
+
+            if (seedsToGive > 0)
             {
-                InventoryManager.Instance.AddSeed(bestCrop.data.cropName, bestCrop.traits, 1);
+                InventoryManager.Instance.AddSeed(bestCrop.data.cropName, bestCrop.traits, seedsToGive);
             }
             
             if (bestCrop.isModded && Random.value <= 0.3f)

@@ -16,8 +16,8 @@ public class CropInstance : MonoBehaviour
     private PlantCombat combat;
     private SpriteRenderer spriteRenderer;
 
-    private GameObject waterIndicator;
-    private GameObject maxGrowthIndicator;
+    private TextMeshPro waterIndicator;
+    private TextMeshPro maxGrowthIndicator;
     private TextMeshPro hoverTooltip;
     private bool isHovered = false;
 
@@ -68,23 +68,33 @@ public class CropInstance : MonoBehaviour
 
     void CreateIndicators()
     {
-        waterIndicator = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        Destroy(waterIndicator.GetComponent<MeshCollider>());
-        waterIndicator.name = "WaterIndicator";
-        waterIndicator.transform.SetParent(transform);
-        waterIndicator.transform.localPosition = new Vector3(-0.2f, 0.7f, -0.1f);
-        waterIndicator.transform.localScale = new Vector3(0.15f, 0.15f, 1f);
-        waterIndicator.GetComponent<Renderer>().material.color = Color.blue;
-        waterIndicator.SetActive(false);
+        // Water indicator (Drop icon)
+        GameObject waterObj = new GameObject("WaterIndicator");
+        waterObj.transform.SetParent(transform);
+        waterObj.transform.localPosition = new Vector3(0f, 0.7f, -0.1f);
+        waterIndicator = waterObj.AddComponent<TextMeshPro>();
+        waterIndicator.text = "<color=#00BFFF>!</color>"; 
+        waterIndicator.fontSize = 6f;
+        waterIndicator.fontStyle = FontStyles.Bold;
+        waterIndicator.outlineWidth = 0.25f;
+        waterIndicator.outlineColor = new Color32(0, 0, 0, 255);
+        waterIndicator.alignment = TextAlignmentOptions.Center;
+        waterIndicator.sortingOrder = 20;
+        waterObj.SetActive(false);
 
-        maxGrowthIndicator = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        Destroy(maxGrowthIndicator.GetComponent<MeshCollider>());
-        maxGrowthIndicator.name = "MaxGrowthIndicator";
-        maxGrowthIndicator.transform.SetParent(transform);
-        maxGrowthIndicator.transform.localPosition = new Vector3(0.2f, 0.7f, -0.1f);
-        maxGrowthIndicator.transform.localScale = new Vector3(0.15f, 0.15f, 1f);
-        maxGrowthIndicator.GetComponent<Renderer>().material.color = Color.yellow;
-        maxGrowthIndicator.SetActive(false);
+        // Max growth indicator (Star icon)
+        GameObject growthObj = new GameObject("MaxGrowthIndicator");
+        growthObj.transform.SetParent(transform);
+        growthObj.transform.localPosition = new Vector3(0f, 0.7f, -0.1f);
+        maxGrowthIndicator = growthObj.AddComponent<TextMeshPro>();
+        maxGrowthIndicator.text = "<color=#FFD700>+</color>";
+        maxGrowthIndicator.fontSize = 6f;
+        maxGrowthIndicator.fontStyle = FontStyles.Bold;
+        maxGrowthIndicator.outlineWidth = 0.25f;
+        maxGrowthIndicator.outlineColor = new Color32(0, 0, 0, 255);
+        maxGrowthIndicator.alignment = TextAlignmentOptions.Center;
+        maxGrowthIndicator.sortingOrder = 20;
+        growthObj.SetActive(false);
 
         // Hover Tooltip
         GameObject toolTipObj = new GameObject("HoverTooltip");
@@ -92,6 +102,9 @@ public class CropInstance : MonoBehaviour
         toolTipObj.transform.localPosition = new Vector3(0, 1.2f, -0.2f);
         hoverTooltip = toolTipObj.AddComponent<TextMeshPro>();
         hoverTooltip.fontSize = 5;
+        hoverTooltip.fontStyle = FontStyles.Bold;
+        hoverTooltip.outlineWidth = 0.15f;
+        hoverTooltip.outlineColor = new Color32(0, 0, 0, 255);
         hoverTooltip.alignment = TextAlignmentOptions.Center;
         hoverTooltip.sortingOrder = 20;
         
@@ -102,14 +115,47 @@ public class CropInstance : MonoBehaviour
     void UpdateTooltipText()
     {
         if (hoverTooltip == null) return;
+        
+        Transform quad = hoverTooltip.transform.Find("QuadBG");
+
         if (traits.Count == 0)
         {
             hoverTooltip.text = "";
+            if (quad != null) quad.gameObject.SetActive(false);
         }
         else
         {
             string traitList = string.Join("\n", traits.Select(t => $"{t}"));
-            hoverTooltip.text = $"<mark=#000000AA padding=\"20, 20, 5, 5\"><color=#e0a3ff>{traitList}</color></mark>";
+            hoverTooltip.text = $"<color=#E022FF>{traitList}</color>";
+            
+            GameObject bgObj;
+            if (quad == null)
+            {
+                bgObj = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                Destroy(bgObj.GetComponent<Collider>());
+                bgObj.name = "QuadBG";
+                bgObj.transform.SetParent(hoverTooltip.transform);
+                bgObj.transform.localPosition = new Vector3(0, 0, 0.1f);
+                
+                Renderer bgRenderer = bgObj.GetComponent<Renderer>();
+                Material mat = new Material(Shader.Find("Sprites/Default"));
+                mat.color = new Color(0, 0, 0, 0.8f); // Slightly darker
+                bgRenderer.material = mat;
+                bgRenderer.sortingOrder = 19; 
+            }
+            else
+            {
+                bgObj = quad.gameObject;
+                Renderer bgRenderer = bgObj.GetComponent<Renderer>();
+                if (bgRenderer.sharedMaterial != null) {
+                    bgRenderer.sharedMaterial.color = new Color(0, 0, 0, 0.8f);
+                }
+            }
+            
+            bgObj.SetActive(true);
+            hoverTooltip.ForceMeshUpdate();
+            Vector2 bounds = hoverTooltip.GetRenderedValues(false);
+            bgObj.transform.localScale = new Vector3(bounds.x + 0.6f, bounds.y + 0.3f, 1f);
         }
     }
 
@@ -243,10 +289,10 @@ public class CropInstance : MonoBehaviour
         bool isMature = currentStage >= data.maxGrowthStages - 1;
         
         if (waterIndicator != null)
-            waterIndicator.SetActive(!isWatered && !isMature);
+            waterIndicator.gameObject.SetActive(!isWatered && !isMature);
 
         if (maxGrowthIndicator != null)
-            maxGrowthIndicator.SetActive(isMature);
+            maxGrowthIndicator.gameObject.SetActive(isMature);
 
         if (spriteRenderer != null)
         {

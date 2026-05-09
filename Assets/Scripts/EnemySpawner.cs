@@ -67,7 +67,7 @@ public class EnemySpawner : MonoBehaviour
             else
             {
                 spawningActive = false;
-                Debug.Log("🏁 All waves spawned for tonight!");
+                Debug.Log("All waves spawned for tonight!");
             }
         }
     }
@@ -82,7 +82,7 @@ public class EnemySpawner : MonoBehaviour
         spawningActive = true;
         waveNumber = 0;
         nextWaveTime = Time.time;
-        Debug.Log("🌙 Enemy spawning ACTIVE!");
+        Debug.Log("Enemy spawning ACTIVE!");
     }
     
     void StopSpawning()
@@ -95,35 +95,41 @@ public class EnemySpawner : MonoBehaviour
         waveNumber++;
         
         TimeManager tm = Object.FindFirstObjectByType<TimeManager>();
-        int difficultyMultiplier = tm != null ? tm.currentDay : 1;
+        int day = tm != null ? tm.currentDay : 1;
         
-        // Dynamic Scaling: More enemies per wave, more enemies as days pass
-        int scaledEnemies = enemiesPerWave + (difficultyMultiplier * 2) + waveNumber;
+        // Revised Scaling: Start lower, grow based on day offset
+        int scaledEnemies = enemiesPerWave + ((day - 1) * 2) + (waveNumber - 1);
         lastSpawnedCount = scaledEnemies;
         
-        Debug.Log("⚔️ WAVE " + waveNumber + "/" + totalWavesPerNight + " - Spawning " + scaledEnemies + " enemies!");
+        Debug.Log("WAVE " + waveNumber + "/" + totalWavesPerNight + " - Spawning " + scaledEnemies + " enemies!");
         
         for (int i = 0; i < scaledEnemies; i++)
         {
             if (spawnPoints != null && spawnPoints.Length > 0 && enemyTypes != null && enemyTypes.Length > 0)
             {
-                Transform spawnPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
+                Transform spawnGroup = spawnPoints[Random.Range(0, spawnPoints.Length)];
+                Transform actualSpawnPoint = spawnGroup.childCount > 0 ? spawnGroup.GetChild(Random.Range(0, spawnGroup.childCount)) : spawnGroup;
+                
+                // Add a small random offset so enemies don't overlap perfectly
+                Vector3 spawnPos = actualSpawnPoint.position + (Vector3)Random.insideUnitCircle * 0.5f;
+
                 GameObject enemyType = enemyTypes[Random.Range(0, enemyTypes.Length)];
-                GameObject enemy = Instantiate(enemyType, spawnPoint.position, Quaternion.identity);
+                GameObject enemy = Instantiate(enemyType, spawnPos, Quaternion.identity);
+                enemy.layer = 9; // Enemy Layer
                 
                 EnemyHealth health = enemy.GetComponent<EnemyHealth>();
                 if (health != null)
                 {
-                    // Dynamic Scaling: More health and damage per day and per wave
-                    float healthMultiplier = 1f + (difficultyMultiplier * 0.15f) + (waveNumber * 0.05f);
-                    float damageMultiplier = 1f + (difficultyMultiplier * 0.1f) + (waveNumber * 0.05f);
+                    // Revised Scaling: Stat boosts start at 0% for Day 1
+                    float healthMultiplier = 1f + ((day - 1) * 0.15f) + ((waveNumber - 1) * 0.05f);
+                    float damageMultiplier = 1f + ((day - 1) * 0.10f) + ((waveNumber - 1) * 0.05f);
                     
                     health.maxHealth *= healthMultiplier;
                     health.currentHealth = health.maxHealth;
                     health.damage *= damageMultiplier;
                     
-                    // Slightly increase speed
-                    health.moveSpeed *= 1f + (difficultyMultiplier * 0.05f);
+                    // Slightly increase speed per day
+                    health.moveSpeed *= 1f + ((day - 1) * 0.05f);
                 }
                 
                 enemy.tag = "Enemy";

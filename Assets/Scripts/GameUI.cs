@@ -81,6 +81,15 @@ public class GameUI : MonoBehaviour
     {
         if (timeManager == null || nightOverlay == null) return;
 
+        string currentScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        if (currentScene == "DNAWorkshop" || currentScene == "FarmHouseIndoors")
+        {
+            Color cClear = nightOverlay.color;
+            cClear.a = 0f;
+            nightOverlay.color = cClear;
+            return;
+        }
+
         float alpha = 0f;
         float time = timeManager.currentTime;
 
@@ -166,7 +175,8 @@ public class GameUI : MonoBehaviour
 
             bool isActive = farmingManager.activeTool == tools[i];
             slotTexts[i].color = isActive ? activeColor : inactiveColor;
-            slotTexts[i].fontStyle = isActive ? FontStyles.Bold : FontStyles.Normal;
+            // Always keep bold, just change color
+            slotTexts[i].fontStyle |= FontStyles.Bold;
         }
 
         // Slot 3 (4: Seeds)

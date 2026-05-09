@@ -27,7 +27,6 @@ public class DNABook : MonoBehaviour
             textObj.transform.SetParent(transform);
             textObj.transform.localPosition = new Vector3(0, 0.85f, 0);
             hoverText = textObj.AddComponent<TextMeshPro>();
-            hoverText.fontSize = 4;
             hoverText.alignment = TextAlignmentOptions.Center;
             hoverText.GetComponent<MeshRenderer>().sortingOrder = 10;
         }
@@ -37,10 +36,46 @@ public class DNABook : MonoBehaviour
             hoverText = textObj.GetComponent<TextMeshPro>();
         }
 
-        if (dnaType.ToLower() == "red") hoverText.text = "<color=red>Offensive Upgrades</color>";
-        else if (dnaType.ToLower() == "blue") hoverText.text = "<color=blue>Defensive Upgrades</color>";
-        else if (dnaType.ToLower() == "green") hoverText.text = "<color=green>Utility Upgrades</color>";
-        
+        // Clean up the QuadBG if it exists from previous code
+        Transform quad = textObjTransform != null ? textObjTransform.Find("QuadBG") : null;
+        GameObject bgObj;
+        if (quad == null)
+        {
+            bgObj = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Destroy(bgObj.GetComponent<Collider>());
+            bgObj.name = "QuadBG";
+            bgObj.transform.SetParent(hoverText.transform);
+            bgObj.transform.localPosition = new Vector3(0, 0, 0.1f); 
+            
+            Renderer bgRenderer = bgObj.GetComponent<Renderer>();
+            Material mat = new Material(Shader.Find("Sprites/Default"));
+            mat.color = new Color(0, 0, 0, 0.8f); // Slightly darker, still transparent
+            bgRenderer.material = mat;
+            bgRenderer.sortingOrder = 9; 
+        }
+        else
+        {
+            bgObj = quad.gameObject;
+            // Ensure material is correct
+            Renderer bgRenderer = bgObj.GetComponent<Renderer>();
+            if (bgRenderer.sharedMaterial != null) {
+                bgRenderer.sharedMaterial.color = new Color(0, 0, 0, 0.8f);
+            }
+        }
+
+        hoverText.fontSize = 5;
+        hoverText.fontStyle = FontStyles.Bold;
+        hoverText.outlineWidth = 0.15f; 
+        hoverText.outlineColor = new Color32(0, 0, 0, 255);
+
+        if (dnaType.ToLower() == "red") hoverText.text = "<color=#FF2222>Offensive Upgrades</color>";
+        else if (dnaType.ToLower() == "blue") hoverText.text = "<color=#22CCFF>Defensive Upgrades</color>";
+        else if (dnaType.ToLower() == "green") hoverText.text = "<color=#22FF22>Utility Upgrades</color>";
+
+        hoverText.ForceMeshUpdate();
+        Vector2 bounds = hoverText.GetRenderedValues(false);
+        bgObj.transform.localScale = new Vector3(bounds.x + 0.5f, bounds.y + 0.2f, 1f);
+
         hoverText.gameObject.SetActive(false);
     }
 

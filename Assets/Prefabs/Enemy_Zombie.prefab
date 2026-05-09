@@ -169,9 +169,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52818cb078eda4909986239cb311c347, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHealth: 30
+  maxHealth: 80
   currentHealth: 0
-  moveSpeed: 0.5
+  moveSpeed: 1
   damage: 10
   attackRange: 0.5
   attackSpeed: 1
