@@ -67,7 +67,7 @@ public class EnemySpawner : MonoBehaviour
             else
             {
                 spawningActive = false;
-                Debug.Log("🏁 All waves spawned for tonight!");
+                Debug.Log("All waves spawned for tonight!");
             }
         }
     }
@@ -82,7 +82,7 @@ public class EnemySpawner : MonoBehaviour
         spawningActive = true;
         waveNumber = 0;
         nextWaveTime = Time.time;
-        Debug.Log("🌙 Enemy spawning ACTIVE!");
+        Debug.Log("Enemy spawning ACTIVE!");
     }
     
     void StopSpawning()
@@ -101,7 +101,7 @@ public class EnemySpawner : MonoBehaviour
         int scaledEnemies = enemiesPerWave + ((day - 1) * 2) + (waveNumber - 1);
         lastSpawnedCount = scaledEnemies;
         
-        Debug.Log("⚔️ WAVE " + waveNumber + "/" + totalWavesPerNight + " - Spawning " + scaledEnemies + " enemies!");
+        Debug.Log("WAVE " + waveNumber + "/" + totalWavesPerNight + " - Spawning " + scaledEnemies + " enemies!");
         
         for (int i = 0; i < scaledEnemies; i++)
         {
