@@ -101,7 +101,7 @@ public class CropInstance : MonoBehaviour
         toolTipObj.transform.SetParent(transform);
         toolTipObj.transform.localPosition = new Vector3(0, 1.2f, -0.2f);
         hoverTooltip = toolTipObj.AddComponent<TextMeshPro>();
-        hoverTooltip.fontSize = 5;
+        hoverTooltip.fontSize = 3.5f; // Decreased from 5
         hoverTooltip.fontStyle = FontStyles.Bold;
         hoverTooltip.outlineWidth = 0.15f;
         hoverTooltip.outlineColor = new Color32(0, 0, 0, 255);
@@ -155,7 +155,8 @@ public class CropInstance : MonoBehaviour
             bgObj.SetActive(true);
             hoverTooltip.ForceMeshUpdate();
             Vector2 bounds = hoverTooltip.GetRenderedValues(false);
-            bgObj.transform.localScale = new Vector3(bounds.x + 0.6f, bounds.y + 0.3f, 1f);
+            // Reduced padding slightly to match smaller text
+            bgObj.transform.localScale = new Vector3(bounds.x + 0.4f, bounds.y + 0.2f, 1f);
         }
     }
 
@@ -333,6 +334,7 @@ public class CropInstance : MonoBehaviour
         combat.damage = data.damage * dmgRatio;
         combat.attackRange = data.attackRange;
         combat.attackSpeed = data.attackSpeed;
+        combat.baseAttackColor = data.attackColor;
         
         combat.isFullyGrown = (currentStage >= data.maxGrowthStages - 1);
     }
