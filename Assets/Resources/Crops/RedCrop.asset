@@ -20,4 +20,5 @@ MonoBehaviour:
   damage: 16
   attackRange: 4
   attackSpeed: 1
+  attackColor: {r: 1, g: 0.4, b: 0.2, a: 1}
   goldValue: 50

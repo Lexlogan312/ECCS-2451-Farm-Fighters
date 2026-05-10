@@ -2538,7 +2538,7 @@ Tilemap:
       - {fileID: 7565000804129910919, guid: d17e56e10db63ac4585a7ca8923b502c, type: 2}
       - {fileID: 3556260598187102495, guid: d17e56e10db63ac4585a7ca8923b502c, type: 2}
       - {fileID: 3961769762450668133, guid: d17e56e10db63ac4585a7ca8923b502c, type: 2}
-      m_AnimationSpeed: 3.0000002
+      m_AnimationSpeed: 3
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -3, y: 0, z: 0}

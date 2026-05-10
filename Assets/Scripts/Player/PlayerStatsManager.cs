@@ -15,7 +15,7 @@ public class PlayerStatsManager : MonoBehaviour
     [Header("Energy")]
     public float currentEnergy = 100f;
     public float maxEnergy = 100f;
-    public float energyRestoreRate = 1.0f;
+    public float energyRestoreRate = 0.75f;
 
     [Header("Tools")]
     public int bucketUses = 0;

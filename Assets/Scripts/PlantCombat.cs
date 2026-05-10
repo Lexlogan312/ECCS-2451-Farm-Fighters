@@ -29,6 +29,9 @@ public class PlantCombat : MonoBehaviour
         RefreshTraits();
     }
 
+    public Color baseAttackColor = Color.yellow;
+
+
     public void RefreshTraits()
     {
         traits = GetComponents<PlantTrait>();
@@ -170,7 +173,7 @@ public class PlantCombat : MonoBehaviour
         effect.transform.position = position;
         effect.transform.localScale = Vector3.one * 0.3f;
         var rend = effect.GetComponent<Renderer>();
-        rend.material.color = hasFire ? Color.red : (hasPoison ? Color.green : Color.yellow);
+        rend.material.color = hasFire ? Color.red : (hasPoison ? Color.green : baseAttackColor);
         Destroy(effect.GetComponent<Collider>());
         Destroy(effect, 0.2f);
     }
