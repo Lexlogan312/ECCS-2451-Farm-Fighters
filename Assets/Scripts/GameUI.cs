@@ -93,11 +93,11 @@ public class GameUI : MonoBehaviour
         float alpha = 0f;
         float time = timeManager.currentTime;
 
-        // Day starts at 360 (6 AM), Night starts at 1140 (7 PM)
-        if (time >= 1140f) // Sunset/Night
+        // Day starts at 360 (6 AM), Sunset starts at 1080 (6 PM), Night starts at 1140 (7 PM)
+        if (time >= 1080f) // Sunset/Night
         {
-            // Fade in over 2 hours (120 minutes), from 1140 to 1260
-            float progress = Mathf.Clamp01((time - 1140f) / 120f);
+            // Fade in over 3 hours (180 minutes), from 1080 to 1260
+            float progress = Mathf.Clamp01((time - 1080f) / 180f);
             alpha = Mathf.Lerp(0f, 0.7f, progress);
         }
         else if (time < 360f) // Early morning before reset
@@ -125,7 +125,7 @@ public class GameUI : MonoBehaviour
         if (stats != null)
         {
             if (dnaText != null) 
-                dnaText.text = $"DNA: <color=red>R:{stats.redDNA}</color> <color=blue>B:{stats.blueDNA}</color> <color=green>G:{stats.greenDNA}</color>";
+                dnaText.text = $"DNA: <color=red>R:{stats.redDNA}</color> <color=#34c3eb>B:{stats.blueDNA}</color> <color=green>G:{stats.greenDNA}</color>";
             
             if (goldText != null) goldText.text = "Gold: " + stats.gold;
             if (energyText != null) energyText.text = "Energy: " + Mathf.FloorToInt(stats.currentEnergy) + "/" + Mathf.FloorToInt(stats.maxEnergy);
